@@ -133,7 +133,20 @@ button{cursor:pointer}
 @media(max-width:600px){.srow .pick{grid-template-columns:1fr}.srow .pick span{display:none}}
 </style>
 <section class="roster">
-  <div class="rhead"><h2 class="disp">Roster</h2><select class="search" id="sort" aria-label="Sort roster" style="flex:0 0 auto;max-width:170px"><option value="group">Sort: by group</option><option value="az">Sort: A–Z</option><option value="za">Sort: Z–A</option><option value="tall">Sort: tallest first</option><option value="short">Sort: shortest first</option></select><input class="search" id="q" type="search" placeholder="Search robots" aria-label="Search robots"></div>
+  <div class="rhead"><h2 class="disp">Roster</h2><select class="search" id="sort" aria-label="Sort roster" style="flex:0 0 auto;max-width:170px"><option value="group">Sort: by group</option><option value="az">Sort: A–Z</option><option value="za">Sort: Z–A</option><option value="tall">Sort: tallest first</option><option value="short">Sort: shortest first</option></select><input class="search" id="q" type="search" placeholder="Search by name" aria-label="Search by character name"><button type="button" id="advbtn" class="search" style="flex:0 0 auto;cursor:pointer" aria-expanded="false" aria-controls="adv">Advanced</button></div>
+  <div id="adv" hidden style="display:none;flex-wrap:wrap;gap:6px;margin:6px 0">
+    <input class="search" data-f="group" placeholder="Group" aria-label="Group contains">
+    <input class="search" data-f="teams" placeholder="Team" aria-label="Team contains">
+    <input class="search" data-f="sk" placeholder="Series" aria-label="Series contains">
+    <input class="search" data-f="studio" placeholder="Studio" aria-label="Studio contains">
+    <input class="search" data-f="sub" placeholder="Notes / source" aria-label="Notes or source contain">
+    <select class="search" data-f="faction" aria-label="Faction"><option value="">Any faction</option><option value="autobot">Autobot / hero</option><option value="decepticon">Decepticon / villain</option><option value="neutral">Neutral</option><option value="human">Human</option></select>
+    <input class="search" data-f="min" type="number" step="0.1" placeholder="Min m" aria-label="Minimum height in metres" style="max-width:90px">
+    <input class="search" data-f="max" type="number" step="0.1" placeholder="Max m" aria-label="Maximum height in metres" style="max-width:90px">
+    <select class="search" data-f="conf" aria-label="Height confidence"><option value="">Any height</option><option value="off">Official heights only</option><option value="est">Estimates only</option></select>
+    <select class="search" data-f="art" aria-label="Art type"><option value="">Any art</option><option value="official">Official art only</option><option value="fan">Fan / placeholder art</option><option value="marvel">Has Marvel art</option></select>
+    <button type="button" id="advclr" class="search" style="flex:0 0 auto;cursor:pointer">Clear</button>
+  </div>
   <div class="srcrow" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0"><label for="src" style="font-size:.9em">Japanese heights (Toei / Battlestars):</label><select class="search" id="src" style="flex:0 0 auto;max-width:260px"><option value="sunbow">Matched to Sunbow scale</option><option value="toei">As drawn on Japanese charts</option></select></div><div class="srcrow" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0"><label for="mvs" style="font-size:.9em">G1 heights:</label><select class="search" id="mvs" style="flex:0 0 auto;max-width:260px"><option value="sunbow">Cartoon (Sunbow)</option><option value="marvel">Marvel comics</option></select></div>
   <details class="scale" id="scalebox"><summary>Series scale <small id="scaleSum"></small></summary><div class="in" id="scaleIn"></div></details>
   <div class="pills" id="spills" aria-label="Series"></div>
@@ -192,6 +205,17 @@ const serKey=c=>c.series+(c.studio?' · '+c.studio:'');
 function factors(list){const f={},by={};list.forEach(c=>by[c.id]=c);
   const get=(k,d)=>{if(f[k]!=null)return f[k];const s=scl[k];if(!s||!s.on||d>4)return f[k]=1;const a=by[s.anchor],r=by[s.ref];if(!a||!r||serKey(r)===k)return f[k]=1;return f[k]=(r.m0*get(serKey(r),d+1))/a.m0};
   [...new Set(list.map(serKey))].forEach(k=>get(k,0));return f}
+
+const ADV={};const advOK=c=>{const has=(v,t)=>!v||String(t||'').toLowerCase().includes(v);
+  if(!has(ADV.group,c.group)||!has(ADV.teams,(c.teams||[]).join(' '))||!has(ADV.sk,c.sk)||!has(ADV.studio,c.studio)||!has(ADV.sub,c.sub))return false;
+  if(ADV.faction&&c.faction!==ADV.faction)return false;
+  if(ADV.min&&c.m<parseFloat(ADV.min))return false; if(ADV.max&&c.m>parseFloat(ADV.max))return false;
+  if(ADV.conf==='off'&&c.est)return false; if(ADV.conf==='est'&&!c.est)return false;
+  if(ADV.art==='official'&&c.art)return false; if(ADV.art==='fan'&&!c.art)return false; if(ADV.art==='marvel'&&!c.mimg&&c.studio!=='Marvel Comics')return false;
+  return true};
+const advCount=()=>Object.values(ADV).filter(Boolean).length;
+const advLabel=()=>{const n=advCount();$('#advbtn').textContent=n?`Advanced (${n})`:'Advanced'};
+document.addEventListener('DOMContentLoaded',()=>{});
 let cache=null;const all=()=>{if(cache)return cache;const l=raw(),f=factors(l);return cache=l.map(c=>{const k=serKey(c),x=f[k]||1;return {...c,sk:k,m:c.m0*x,scaled:x!==1}})};
 const dirty=()=>{cache=null};
 const byId=id=>all().find(c=>c.id===id);
@@ -251,7 +275,7 @@ function drawPills(){
 }
 function drawCards(){
   const q=$('#q').value.trim().toLowerCase();
-  let list=all().filter(c=>(ser==='All'||c.sk===ser)&&(grp==='All'||c.group===grp)&&(tm==='All'||(c.teams||[]).includes(tm))&&(!q||c.name.toLowerCase().includes(q)||c.group.toLowerCase().includes(q)||(c.sub||'').toLowerCase().includes(q)||c.sk.toLowerCase().includes(q)||(c.teams||[]).join(' ').toLowerCase().includes(q)));
+  let list=all().filter(c=>(ser==='All'||c.sk===ser)&&(grp==='All'||c.group===grp)&&(tm==='All'||(c.teams||[]).includes(tm))&&(!q||c.name.toLowerCase().includes(q))&&advOK(c));
   const oi=g=>{const i=ORDER.indexOf(g);return i<0?999:i},sm=$('#sort').value,nm=(a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base'});list.sort(sm==='az'?nm:sm==='za'?(a,b)=>nm(b,a):sm==='tall'?(a,b)=>b.m-a.m:sm==='short'?(a,b)=>a.m-b.m:(a,b)=>oi(a.group)-oi(b.group));const pin=list.filter(c=>sel.includes(c.id)).sort((a,b)=>sel.indexOf(a.id)-sel.indexOf(b.id));list=pin.concat(list.filter(c=>!sel.includes(c.id)));
   $('#cards').innerHTML=list.length?list.map(c=>`<button class="card" style="--c:${FAC[c.faction]}" aria-pressed="${sel.includes(c.id)}" data-id="${c.id}"><span class="ck">✓</span>${c.guess?'<span class="q" title="Best-guess name">?</span>':''}<span class="th"><img src="${IMG(c)}" alt="" loading="lazy"></span><span class="nm">${esc(c.name)}</span>${c.sub?`<span class="sb">${esc(c.sub)}</span>`:''}<span class="ht">${c.scaled?'↕ ':''}${c.est?'≈ ':''}${fmt(c.m)}</span>${c.est?'<span class="uc">Unconfirmed · best guess</span>':''}${c.art==='fan'?'<span class="uc fa">Unofficial art · placeholder</span>':''}${c.art==='chart'?'<span class="uc fa">Scale-chart art · placeholder</span>':''}${c.art==='comic'?'<span class="uc fa">Marvel comics art · placeholder</span>':''}${c.mimg&&mvs==='marvel'?'<span class="uc">Marvel art</span>':''}${REFBY[c.id]?`<span class="rf">Ref ${esc(REFBY[c.id][0].val)}${REFBY[c.id].length>1?' +'+(REFBY[c.id].length-1):''}</span>`:''}<span class="tg">${esc(c.sk)}</span></button>`).join(''):'<p class="note">No robots match that search.</p>';
 }
@@ -289,7 +313,10 @@ const render=()=>{dirty();save();drawScale();drawStage();drawTray();drawPills();
 $('#mSide').onclick=()=>{mode='side';render()};$('#mOver').onclick=()=>{mode='over';render()};
 $('#uM').onclick=()=>{unit='m';render()};$('#uF').onclick=()=>{unit='ft';render()};
 $('#spread').value=spread;$('#spread').oninput=e=>{spread=+e.target.value;save();drawStage()};
-$('#q').oninput=drawCards;$('#sort').value=store.get('sort','group');$('#src').value=src;$('#mvs').value=mvs;$('#mvs').onchange=()=>{mvs=$('#mvs').value;store.set('mvs',mvs);dirty();drawCards();drawStage()};$('#src').onchange=()=>{src=$('#src').value;store.set('src',src);dirty();drawCards();drawStage()};
+$('#q').oninput=drawCards;
+$('#advbtn').onclick=()=>{const a=$('#adv'),open=a.hidden;a.hidden=!open;a.style.display=open?'flex':'none';$('#advbtn').setAttribute('aria-expanded',open)};
+$('#adv').oninput=e=>{const f=e.target.dataset.f;if(!f)return;ADV[f]=e.target.value.trim().toLowerCase();advLabel();drawCards()};
+$('#advclr').onclick=()=>{for(const k in ADV)delete ADV[k];document.querySelectorAll('#adv [data-f]').forEach(el=>el.value='');advLabel();drawCards()};$('#sort').value=store.get('sort','group');$('#src').value=src;$('#mvs').value=mvs;$('#mvs').onchange=()=>{mvs=$('#mvs').value;store.set('mvs',mvs);dirty();drawCards();drawStage()};$('#src').onchange=()=>{src=$('#src').value;store.set('src',src);dirty();drawCards();drawStage()};
 $('#sort').onchange=()=>{store.set('sort',$('#sort').value);drawCards()};
 $('#spills').onclick=e=>{const b=e.target.closest('[data-s]');if(b){ser=b.dataset.s;drawPills();drawCards()}};
 $('#tpills').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tm=b.dataset.t;drawPills();drawCards()}};
