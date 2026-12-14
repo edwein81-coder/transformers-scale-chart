@@ -12,26 +12,28 @@
    PICTURE: the line-up stage itself, ruled in meters, robots standing on one floor
    COLOUR and TYPE: gunmetal + Autobot red + Decepticon purple, Chakra Petch over Barlow
    LAYOUT: title strip, stage, selected tray, then the roster to pick from */
-:root{color-scheme:light dark;--bg:light-dark(#eef0f3,#15171c);--ink:light-dark(#17191f,#e9ebef);--mut:light-dark(#5b6170,#9aa1b0);--card:light-dark(#fff,#1f2229);--line:light-dark(#d5d9e0,#2e333d);--red:#d62a2a;--pur:#7b3fc4;--steel:#2a2f3a;--paper:#f7f8fa}
+:root{color-scheme:light dark;--bg:light-dark(#eceef1,#16181c);--ink:light-dark(#17191f,#eceef1);--mut:light-dark(#5c636e,#a4abb6);--card:light-dark(#fff,#22252b);--line:light-dark(#cfd4db,#363b44);--gold:#e9a623;--gold2:#c4860f;--silver:#c3c8cf;--gun:#3d424a;--red:var(--gold2);--pur:#7b3fc4;--steel:#2a2f3a;--paper:#f7f8fa}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.disp{font-family:"Chakra Petch",Barlow,sans-serif;letter-spacing:.01em}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.pills button[aria-pressed=true]{background:var(--gold)!important;border-color:var(--gold2)!important;color:#1b1405!important}
+.pills button{border-color:var(--silver)}
 </style>
 </head>
 <body>
 <style>
-.top{background:linear-gradient(90deg,#0f1116,#262b36);color:#fff;padding:14px max(4vw,14px);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.top{background:linear-gradient(90deg,#2b2f36,#4d535c 55%,#7c828b);border-bottom:4px solid var(--gold);color:#fff;padding:14px max(4vw,14px);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
 .top h1{margin:0;font-size:clamp(22px,4vw,32px);line-height:1.05}
-.top h1 span{color:#ff5a4e}
-.top p{margin:2px 0 0;color:#b8bfcc;font-size:14px}
+.top h1 span{color:var(--gold)}
+.top p{margin:2px 0 0;color:#d7dbe1;font-size:14px}
 .seg{display:inline-flex;background:#ffffff14;border-radius:10px;padding:3px}
 .seg button{border:0;background:none;color:#cfd5df;padding:8px 12px;border-radius:8px;min-height:40px;font-weight:600;font-size:14px}
-.seg button[aria-pressed=true]{background:#fff;color:#111}
+.seg button[aria-pressed=true]{background:linear-gradient(#f6c14a,var(--gold));color:#1b1405}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 </style>
 <header class="top">
@@ -49,7 +51,7 @@ button{cursor:pointer}
 .gl{position:absolute;left:0;right:0;border-top:1px solid #c9ced8}
 .gl.major{border-top-color:#9aa3b2}
 .gl b{position:absolute;left:6px;top:-9px;font:600 12px/1 Barlow,sans-serif;color:#6a7282;background:var(--paper);padding:0 3px}
-.floor{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#dde1e8,#cfd4dc);border-top:3px solid #111}
+.floor{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#d9dde2,#b8bec6);border-top:3px solid var(--gun)}
 .fig{position:absolute;bottom:0;display:flex;flex-direction:column;align-items:center;transition:left .35s ease,transform .35s ease}
 .fig img{display:block;filter:drop-shadow(0 2px 2px #0003);user-select:none;-webkit-user-drag:none}
 .fig .tag{position:absolute;top:100%;margin-top:4px;font-size:12px;line-height:1.15;text-align:center;color:#222;overflow:hidden;text-overflow:ellipsis}
@@ -79,7 +81,7 @@ button{cursor:pointer}
 .chip button{border:0;background:none;width:32px;height:36px;border-radius:8px;font-size:16px}
 .chip button:hover{background:#8881}
 .mini{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;min-height:44px;font-weight:600;font-size:14px}
-.mini.pri{background:var(--red);border-color:var(--red);color:#fff}
+.mini.pri{background:var(--gold);border-color:var(--gold2);color:#1b1405}
 </style>
 <section class="tray" id="tray" aria-label="Selected robots"></section>
 
@@ -118,7 +120,7 @@ button{cursor:pointer}
 .card .ck{position:absolute;top:6px;left:6px;width:22px;height:22px;border-radius:50%;background:var(--c);color:#fff;font-size:13px;display:none;place-items:center}
 .card[aria-pressed=true] .ck{display:grid}
 #spills{padding-bottom:4px}
-#spills button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+#spills button[aria-pressed=true]{background:var(--gold);border-color:var(--gold2);color:#1b1405}
 .scale{margin:0 0 12px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .scale summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px}
 .scale summary small{font-weight:400;color:var(--mut)}
