@@ -41,6 +41,12 @@ body{background-color:var(--bg)}
 :root[data-accent=silver] .pills button{border-color:var(--gold)}
 :root[data-accent=silver] .floor{background:linear-gradient(#e8c46a,#c4920f);border-top-color:#6b4c08}
 :root[data-accent=silver] :focus-visible{outline-color:#b9bfc7}
+
+/* light metal page backgrounds */
+:root{color-scheme:light;--bg:#dfe3e8;--ink:#17191f;--mut:#4f5661;--card:#f8f9fb;--line:#b9c0c9}
+body::before{background:linear-gradient(160deg,#eef0f3,#d3d8de 45%,#e9ecef 70%,#c9ced5);opacity:.9}
+:root[data-accent=silver]{--bg:#f1e2b6;--card:#fffaf0;--line:#d6bf7c;--mut:#5d4f2c}
+:root[data-accent=silver] body::before{background:linear-gradient(160deg,#fbf1d3,#ecd79c 45%,#f7e8bf 70%,#e2c77f)}
 </style>
 </head>
 <body>
