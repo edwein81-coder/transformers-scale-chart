@@ -341,8 +341,8 @@ $('#mSide').onclick=()=>{mode='side';render()};$('#mOver').onclick=()=>{mode='ov
 $('#uM').onclick=()=>{unit='m';render()};$('#uF').onclick=()=>{unit='ft';render()};
 $('#spread').value=spread;$('#spread').oninput=e=>{spread=+e.target.value;save();drawStage()};
 
-const applyAcc=a=>{document.documentElement.dataset.accent=a;$('#tGold').setAttribute('aria-pressed',a==='gold');$('#tSil').setAttribute('aria-pressed',a==='silver');store.set('accent',a)};
-applyAcc(store.get('accent','gold'));$('#tGold').onclick=()=>applyAcc('gold');$('#tSil').onclick=()=>applyAcc('silver');
+const applyAcc=a=>{document.documentElement.dataset.accent=a==='gold'?'silver':'gold';$('#tGold').setAttribute('aria-pressed',a==='gold');$('#tSil').setAttribute('aria-pressed',a==='silver');store.set('bgtheme',a)};
+applyAcc(store.get('bgtheme','gold'));$('#tGold').onclick=()=>applyAcc('gold');$('#tSil').onclick=()=>applyAcc('silver');
 $('#q').oninput=drawCards;
 $('#advbtn').onclick=()=>{const a=$('#adv'),open=a.hidden;a.hidden=!open;a.style.display=open?'flex':'none';$('#advbtn').setAttribute('aria-expanded',open)};
 $('#adv').oninput=e=>{const f=e.target.dataset.f;if(!f)return;ADV[f]=e.target.value.trim().toLowerCase();advLabel();drawCards()};
