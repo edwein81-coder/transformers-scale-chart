@@ -188,13 +188,13 @@ body::before{background:linear-gradient(160deg,#eef0f3,#d3d8de 45%,#e9ecef 70%,#
 .in2{display:grid;gap:12px}
 .scale summary small{font-size:13px}
 @media(max-width:600px){.filters{grid-template-columns:1fr 1fr}.scale summary small{display:none}}
-.sform{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sform{display:grid;gap:10px}.spair{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px}
 .sform label{display:grid;gap:3px;font-size:13px;color:var(--mut)}
 .sform select{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:15px;background:var(--bg);color:var(--ink);width:100%;min-width:0}
 .sform .sbtn{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
 .sact{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px}
-.mrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
-@media(max-width:600px){.sform{grid-template-columns:1fr}}
+.mrow .mini{flex:0 0 auto}.mrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+@media(max-width:600px){.spair{grid-template-columns:1fr}}
 .mvsw{display:flex;gap:10px;align-items:center;font-size:15px}.mvsw input{width:20px;height:20px;accent-color:var(--red)}
 </style>
 <section class="roster">
@@ -390,14 +390,15 @@ function drawScale(){
   const byName=(a,b)=>a.name.localeCompare(b.name);
   const bl=L.filter(c=>c.sk===SCU.base).sort(byName),sl=L.filter(c=>c.sk===SCU.sec).sort(byName);
   const cur=scl[SCU.sec]||{};
-  const anc=sl.some(c=>c.id===cur.anchor)?cur.anchor:((sl.find(c=>/optimus|prime/i.test(c.name))||sl[0]||{}).id);
-  const ref=bl.some(c=>c.id===cur.ref)?cur.ref:((bl.find(c=>c.id==='optimus')||bl.find(c=>/optimus|prime/i.test(c.name))||bl[0]||{}).id);
-  let h=`<p class="note" style="margin:0">Each series starts at its own chart scale. To compare two series, pick the default series, then the second series, and choose one character from each that should stand the same height. The second series is resized to match. Heights shown with ↕ are resized.</p>`;
+  const pick=l=>(l.find(c=>c.id==='optimus')||l.find(c=>/^optimus prime$/i.test(c.name))||l.find(c=>/optimus/i.test(c.name))||l.find(c=>/prime/i.test(c.name))||l[0]||{}).id;
+  const anc=sl.some(c=>c.id===cur.anchor)?cur.anchor:pick(sl);
+  const ref=bl.some(c=>c.id===cur.ref)?cur.ref:pick(bl);
+  let h=`<p class="note" style="margin:0">Each series starts at its own chart scale. To compare two series, pick a default series and a character from it, then a second series and a character from that. Those two characters are set to the same height and the whole second series is resized to match. Heights shown with ↕ are resized.</p>`;
   if(sers.length<2){$('#scaleIn').innerHTML=h;return}
-  h+=`<div class="sform"><label>Default series<select id="scB">${so(sers,SCU.base)}</select></label>
-   <label>Second series<select id="scS">${so(oth,SCU.sec)}</select></label>
-   <label>Character in ${esc(SCU.sec)}<select id="scA">${co(sl,anc)}</select></label>
-   <label>Same height as (${esc(SCU.base)})<select id="scR">${co(bl,ref)}</select></label>
+  h+=`<div class="sform"><div class="spair"><label>Default series<select id="scB">${so(sers,SCU.base)}</select></label>
+   <label>Default character<select id="scR">${co(bl,ref)}</select></label></div>
+   <div class="spair"><label>Second series<select id="scS">${so(oth,SCU.sec)}</select></label>
+   <label>Second character<select id="scA">${co(sl,anc)}</select></label></div>
    <div class="sbtn"><button type="button" class="mini" id="scGo">${cur.on?'Update match':'Match these'}</button>${cur.on?'<button type="button" class="mini" id="scOff">Undo for this series</button>':''}</div></div>`;
   if(on.length)h+=`<div class="sact"><b>Active matches</b>`+on.map(k=>{const s=scl[k],A=L.find(c=>c.id===s.anchor),R=L.find(c=>c.id===s.ref),x=L.find(c=>c.sk===k);return `<div class="mrow"><span><b>${esc(k)}</b> ×${(x?x.m/x.m0:1).toFixed(2)}<br><small>${esc(A?A.name:'?')} = ${esc(R?R.name:'?')} (${esc(R?R.sk:'')})</small></span><button type="button" class="mini" data-off="${esc(k)}">Remove</button></div>`}).join('')+`<button type="button" class="mini" id="scAll">Reset all to native scale</button></div>`;
   $('#scaleIn').innerHTML=h;
