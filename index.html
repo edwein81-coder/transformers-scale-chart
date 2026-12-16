@@ -59,6 +59,7 @@ body::before{background:linear-gradient(160deg,#eef0f3,#d3d8de 45%,#e9ecef 70%,#
 .lbl{margin:6px 0 2px;font-weight:600}.xsec{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}.xsec .in{display:grid;gap:6px;margin-top:6px}.xsec .in[hidden]{display:none}
 .about .acts,.intro .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .uc.by{background:#e8eef7;color:#29456b}
+.dlg label.req .lt::after{content:" *";color:#c0392b;font-weight:700}.dlg label.req>input,.dlg label.req>textarea,.dlg label.req>select{border:2px solid #d9a21b;box-shadow:0 0 0 2px #f3d27a55}
 </style>
 </head>
 <body>
@@ -461,13 +462,15 @@ function xDraw(){const op=(v,l,cur)=>`<option value="${esc(v)}"${v===cur?' selec
  $('#xGrid').innerHTML=L.slice(0,N).map(c=>`<button type="button" data-x="${c.id}" style="--c:${FAC[c.faction]}"><img src="${IMG(c)}" alt="" loading="lazy"><span>${esc(c.name)}</span><small>${esc(c.sk||'')}</small></button>`).join('')||'<p class="note">No characters match.</p>';
  $('#xMore').textContent=L.length>N?`Showing ${N} of ${L.length}. Use the filters or search to narrow it down.`:''}
 $('#xSer').onchange=e=>{xSer=e.target.value;xDraw()};$('#xGrp').onchange=e=>{xGrp=e.target.value;xDraw()};$('#xQ').oninput=xDraw;
-$('#xGrid').onclick=e=>{const b=e.target.closest('[data-x]');if(b)fixShow(b.dataset.x)};
+$('#xGrid').onclick=e=>{const b=e.target.closest('[data-x]');if(b){fixShow(b.dataset.x);markReq($('#fix'))}};
+
+function markReq(root){(root||document).querySelectorAll('.dlg label').forEach(l=>{if(!l.querySelector(':scope>.lt')){const t=[...l.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(t){const sp=document.createElement('span');sp.className='lt';sp.textContent=t.textContent.trim();t.replaceWith(sp)}}const f=l.querySelector('input:not([type=checkbox]),select,textarea');l.classList.toggle('req',!!(f&&f.required))})}
 $('#xChange').onclick=()=>fixShow(null);
-$('#xSecs').onchange=e=>{const k=e.target.dataset.k;if(!k)return;const box=e.target.closest('.xsec').querySelector('.in');box.hidden=!e.target.checked;box.querySelectorAll('textarea,input').forEach(x=>x.required=e.target.checked)};
+$('#xSecs').onchange=e=>{const k=e.target.dataset.k;if(!k)return;const box=e.target.closest('.xsec').querySelector('.in');box.hidden=!e.target.checked;box.querySelectorAll('textarea,input').forEach(x=>x.required=e.target.checked);markReq($('#fix'))};
 function fixShow(id){fixId=id;const c=id&&byId(id);$('#xCard').hidden=$('#xBody').hidden=$('#xChange').hidden=!c;$('#xPicker').hidden=!!c;if(!c)return;
  $('#xCard').innerHTML=`<img src="${IMG(c)}" alt=""><div><b>${esc(c.name)}</b><small>${esc(c.sk||'')} · ${esc(c.group||'')}</small><small>${c.est?'≈ ':''}${fmt(c.m)}${c.est?' (unconfirmed)':''}</small><small style="margin-top:4px">${esc(c.sub||'')}</small></div>`;
- $('#xSecs').innerHTML=SECS.map(([k,l])=>`<div class="xsec"><label class="chk"><input type="checkbox" data-k="${k}">${l}</label><div class="in" hidden><label>What should it be?<textarea rows="2" data-c="${k}"></textarea></label><label>Source (required)<input data-s="${k}" placeholder="Chart, book, episode, link…"></label></div></div>`).join('')}
-function openFix(id){$('#fixF').reset();$('#xMsg').textContent='';xSer='All';xGrp='All';fixList();fixShow(id);$('#fix').showModal()}
+ $('#xSecs').innerHTML=SECS.map(([k,l])=>`<div class="xsec"><label class="chk"><input type="checkbox" data-k="${k}">${l}</label><div class="in" hidden><label>What should it be?<textarea rows="2" data-c="${k}"></textarea></label><label>Source<input data-s="${k}" placeholder="Chart, book, episode, link…"></label></div></div>`).join('')}
+function openFix(id){$('#fixF').reset();$('#xMsg').textContent='';xSer='All';xGrp='All';fixList();fixShow(id);markReq($('#fix'));$('#fix').showModal()}
 function fixText(){const c=byId(fixId);let t=`**Character:** ${c.name} (id \`${c.id}\`, ${c.sk||''} · ${c.group||''}, currently ${fmt(c.m)})\n\n`;
  $('#xSecs').querySelectorAll('[data-k]').forEach(x=>{if(!x.checked)return;const k=x.dataset.k,l=SECS.find(s=>s[0]===k)[1];t+=`### ${l}\n${$('#xSecs').querySelector(`[data-c="${k}"]`).value.trim()}\n\n**Source:** ${$('#xSecs').querySelector(`[data-s="${k}"]`).value.trim()}\n\n`});
  const f=$('#xFree').value.trim();if(f)t+=`### Other notes\n${f}\n\n`;const w=$('#xWho').value.trim();if(w)t+=`**Credit as:** ${w}\n`;return t}
@@ -479,7 +482,7 @@ function sendForm(subject,body,who,mail,msgEl,btn,dlg){if(!FORMKEY){msgEl.textCo
 function copyTxt(t,el){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>el.textContent='Copied to your clipboard.').catch(()=>el.textContent='Could not copy automatically.')}
 $('#fixF').onsubmit=e=>{e.preventDefault();if(!fixOk())return;sendForm('Scale chart correction: '+byId(fixId).name,fixText(),$('#xWho').value.trim(),$('#xMail').value.trim(),$('#xMsg'),$('#xSend'),$('#fix'))};
 $('#xCopy').onclick=()=>{if(fixOk())copyTxt(fixText(),$('#xMsg'))};$('#xCancel').onclick=()=>$('#fix').close();
-function openNew(){$('#newF').reset();$('#nMsg').textContent='';fixList();$('#newc').showModal()}
+function openNew(){$('#newF').reset();$('#nMsg').textContent='';fixList();markReq($('#newc'));$('#newc').showModal()}
 function newText(){const g=id=>$(id).value.trim();let t=`**Name:** ${g('#nName')}\n**Series:** ${g('#nSer')}\n**Faction:** ${g('#nFac')}\n`;if(g('#nGrp'))t+=`**Group/team:** ${g('#nGrp')}\n`;t+=`**Height:** ${g('#nH')}\n**Image:** ${g('#nImg')}\n\n**Source:** ${g('#nSrc')}\n`;if(g('#nNote'))t+=`\n**Notes:** ${g('#nNote')}\n`;if(g('#nWho'))t+=`\n**Credit as:** ${g('#nWho')}\n`;return t}
 $('#newF').onsubmit=e=>{e.preventDefault();if(!$('#newF').reportValidity())return;sendForm('Scale chart new character: '+$('#nName').value.trim(),newText(),$('#nWho').value.trim(),$('#nMail').value.trim(),$('#nMsg'),$('#nSend'),$('#newc'))};
 $('#nCopy').onclick=()=>{if($('#newF').reportValidity())copyTxt(newText(),$('#nMsg'))};$('#nCancel').onclick=()=>$('#newc').close();
