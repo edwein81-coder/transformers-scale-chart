@@ -196,6 +196,7 @@ body::before{background:linear-gradient(160deg,#eef0f3,#d3d8de 45%,#e9ecef 70%,#
 .mrow .mini{flex:0 0 auto}.mrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
 @media(max-width:600px){.spair{grid-template-columns:1fr}}
 .mvsw{display:flex;gap:10px;align-items:center;font-size:15px}.mvsw input{width:20px;height:20px;accent-color:var(--red)}
+.srcs{display:grid;gap:2px;margin-top:4px}.srcl{font-size:12px;color:#1f5fa8;text-decoration:underline;cursor:pointer;word-break:break-word}
 </style>
 <section class="roster">
   <div class="rhead"><h2 class="disp">Roster</h2></div>
@@ -293,6 +294,7 @@ dialog::backdrop{background:#0008}
 const GBASE=g=>{let b=(g||'').replace(/\s*\(.*?\)\s*$/,'').trim();if(b==='Cybertrons')b='Autobots';if(b==='Destrons')b='Decepticons';return b};
 const GSUB=new Set(['Giants','Powermasters','Pretenders','Micromasters','Headmasters','Aerialbots','Dinobots','Female Autobots','Protectobots','Technobots','Throttlebots','Battlechargers','Combaticons','Coneheads','Constructicons','Insecticons','Stunticons','Terrorcons','Triple Changers','Firecons']);
 const GRPS=c=>{const b=GBASE(c.group);if(b==='Headmaster partners'||b==='Headmaster Teens')return ['Headmaster Partners'];if(GSUB.has(b)&&c.faction!=='autobot'&&c.faction!=='decepticon')return ['Others'];if(GSUB.has(b)||(b==='Predacons'&&!/\(/.test(c.group||'')))return [c.faction==='decepticon'?'Decepticons':'Autobots'];return [b]};
+const srcLinks=c=>{const ls=(mvs==='marvel'&&c.mimg&&c.mlink)?[c.mlink]:(c.links||[]);return ls.length?'<span class="srcs">'+ls.slice(0,2).map(l=>`<span class="srcl" role="link" tabindex="0" data-url="${esc(l[1])}">Source: ${esc(l[0])} ↗</span>`).join('')+'</span>':''};
 const GTOP=['Autobots','Decepticons','Maximals','Predacons','Vehicons'];
 const GLIST=L=>{const set=new Set(L.flatMap(GRPS));return [...GTOP.filter(g=>set.has(g)),...[...set].filter(g=>!GTOP.includes(g)).sort((a,b)=>a.localeCompare(b))]};
 const $=s=>document.querySelector(s);
@@ -382,7 +384,7 @@ function drawCards(){
   const q=$('#q').value.trim().toLowerCase();
   let list=all().filter(c=>(ser==='All'||c.sk===ser)&&(grp==='All'||GRPS(c).includes(grp))&&(tm==='All'||(c.teams||[]).includes(tm))&&(!q||c.name.toLowerCase().includes(q))&&advOK(c));
   const oi=g=>{const i=ORDER.indexOf(g);return i<0?999:i},sm=$('#sort').value,nm=(a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base'});list.sort(sm==='az'?nm:sm==='za'?(a,b)=>nm(b,a):sm==='tall'?(a,b)=>b.m-a.m:sm==='short'?(a,b)=>a.m-b.m:(a,b)=>oi(a.group)-oi(b.group));const pin=list.filter(c=>sel.includes(c.id)).sort((a,b)=>sel.indexOf(a.id)-sel.indexOf(b.id));list=pin.concat(list.filter(c=>!sel.includes(c.id)));
-  $('#cards').innerHTML=list.length?list.map(c=>`<button class="card" style="--c:${FAC[c.faction]}" aria-pressed="${sel.includes(c.id)}" data-id="${c.id}"><span class="ck">✓</span>${c.guess?'<span class="q" title="Best-guess name">?</span>':''}<span class="th"><img src="${IMG(c)}" alt="" loading="lazy"></span><span class="nm">${esc(c.name)}</span>${c.sub?`<span class="sb">${esc(c.sub)}</span>`:''}<span class="ht">${c.scaled?'↕ ':''}${c.est?'≈ ':''}${fmt(c.m)}</span>${c.est?'<span class="uc">Unconfirmed · best guess</span>':''}${c.art==='fan'?'<span class="uc fa">Unofficial art · placeholder</span>':''}${c.artby&&!(mvs==='marvel'&&c.mimg)?`<span class="uc by">Colour model: ${esc(c.artby)}</span>`:''}${c.art==='chart'?'<span class="uc fa">Scale-chart art · placeholder</span>':''}${c.art==='comic'?'<span class="uc fa">Marvel comics art · placeholder</span>':''}${c.mimg&&mvs==='marvel'?'<span class="uc">Marvel art</span>':''}${REFBY[c.id]?`<span class="rf">Ref ${esc(REFBY[c.id][0].val)}${REFBY[c.id].length>1?' +'+(REFBY[c.id].length-1):''}</span>`:''}<span class="tg">${esc(c.sk)}</span></button>`).join(''):'<p class="note">No robots match that search.</p>';
+  $('#cards').innerHTML=list.length?list.map(c=>`<button class="card" style="--c:${FAC[c.faction]}" aria-pressed="${sel.includes(c.id)}" data-id="${c.id}"><span class="ck">✓</span>${c.guess?'<span class="q" title="Best-guess name">?</span>':''}<span class="th"><img src="${IMG(c)}" alt="" loading="lazy"></span><span class="nm">${esc(c.name)}</span>${c.sub?`<span class="sb">${esc(c.sub)}</span>`:''}<span class="ht">${c.scaled?'↕ ':''}${c.est?'≈ ':''}${fmt(c.m)}</span>${c.est?'<span class="uc">Unconfirmed · best guess</span>':''}${c.art==='fan'?'<span class="uc fa">Unofficial art · placeholder</span>':''}${c.artby&&!(mvs==='marvel'&&c.mimg)?`<span class="uc by">Colour model: ${esc(c.artby)}</span>`:''}${c.art==='chart'?'<span class="uc fa">Scale-chart art · placeholder</span>':''}${c.art==='comic'?'<span class="uc fa">Marvel comics art · placeholder</span>':''}${c.mimg&&mvs==='marvel'?'<span class="uc">Marvel art</span>':''}${REFBY[c.id]?`<span class="rf">Ref ${esc(REFBY[c.id][0].val)}${REFBY[c.id].length>1?' +'+(REFBY[c.id].length-1):''}</span>`:''}${srcLinks(c)}<span class="tg">${esc(c.sk)}</span></button>`).join(''):'<p class="note">No robots match that search.</p>';
 }
 let SCU={base:'',sec:''};
 function drawScale(){
@@ -439,7 +441,7 @@ $('#sort').onchange=()=>{store.set('sort',$('#sort').value);drawCards()};
 $('#fSer').onchange=e=>{ser=e.target.value;drawPills();drawCards()};
 $('#fGrp').onchange=e=>{grp=e.target.value;drawPills();drawCards()};
 $('#fTm').onchange=e=>{tm=e.target.value;drawPills();drawCards()};
-$('#cards').onclick=e=>{const b=e.target.closest('.card');if(!b)return;const id=b.dataset.id;sel=sel.includes(id)?sel.filter(x=>x!==id):[...sel,id];render()};
+$('#cards').onclick=e=>{const u=e.target.closest('[data-url]');if(u){e.stopPropagation();window.open(u.dataset.url,'_blank','noopener');return}const b=e.target.closest('.card');if(!b)return;const id=b.dataset.id;sel=sel.includes(id)?sel.filter(x=>x!==id):[...sel,id];render()};
 $('#tray').onclick=e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.rm){sel=sel.filter(x=>x!==t.dataset.rm);render()}
   else if(t.dataset.mv){const i=sel.indexOf(t.dataset.id),j=i+(+t.dataset.mv);if(j>=0&&j<sel.length){[sel[i],sel[j]]=[sel[j],sel[i]];render()}}
