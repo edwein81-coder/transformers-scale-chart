@@ -60,6 +60,7 @@ body::before{background:linear-gradient(160deg,#eef0f3,#d3d8de 45%,#e9ecef 70%,#
 .about .acts,.intro .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .uc.by{background:#e8eef7;color:#29456b}
 .dlg label.req .lt::after{content:" *";color:#c0392b;font-weight:700}.dlg label.req>input,.dlg label.req>textarea,.dlg label.req>select{border:2px solid #d9a21b;box-shadow:0 0 0 2px #f3d27a55}
+.dlg .bad{border-color:#c0392b!important;box-shadow:0 0 0 3px #c0392b44!important}
 </style>
 </head>
 <body>
@@ -211,7 +212,7 @@ dialog::backdrop{background:#0008}
 .dlg .chk input{min-height:0;width:20px;height:20px}
 #prev{max-height:140px;max-width:100%;justify-self:center;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/16px 16px;border-radius:8px}
 </style>
-<dialog id="fix"><form class="dlg" id="fixF" method="dialog">
+<dialog id="fix"><form class="dlg" id="fixF" method="dialog" novalidate>
   <h3>Suggest a correction</h3>
   <p class="note" style="margin:0">One character at a time. Pick the character, tick what needs fixing, and include a source for any change.</p>
   <div id="xPicker"><p class="lbl" style="margin-top:0">Find the character, then tap it</p>
@@ -229,7 +230,7 @@ dialog::backdrop{background:#0008}
   <p class="note" id="xMsg" style="margin:0"></p>
   <div class="row"><button type="button" class="mini" id="xCancel">Cancel</button><button type="button" class="mini" id="xCopy">Copy text</button><button class="mini pri" id="xSend">Send</button></div>
 </form></dialog>
-<dialog id="newc"><form class="dlg" id="newF" method="dialog">
+<dialog id="newc"><form class="dlg" id="newF" method="dialog" novalidate>
   <h3>Submit a new character</h3>
   <p class="note" style="margin:0">One character per submission. A source is required.</p>
   <label>Character name<input id="nName" required></label>
@@ -237,7 +238,7 @@ dialog::backdrop{background:#0008}
   <label>Faction<select id="nFac"><option>Autobot</option><option>Decepticon</option><option>Maximal</option><option>Predacon</option><option>Human / Nebulan</option><option>Neutral / other</option></select></label>
   <label>Group or team (optional)<input id="nGrp" placeholder="e.g. Targetmasters, Seacons"></label>
   <label>Height and how it was measured<input id="nH" placeholder="e.g. about 6 m, measured off the Season 2 size chart" required></label>
-  <label>Robot-mode image link<input id="nImg" type="url" placeholder="https://… (model sheet, profile scan, cel)" required></label>
+  <label>Robot-mode image link<input id="nImg" type="text" inputmode="url" placeholder="https://… (model sheet, profile scan, cel)" required></label>
   <label>Source for the image and height<textarea id="nSrc" rows="2" placeholder="Book, episode, chart, website or artist" required></textarea></label>
   <label>Notes (optional)<textarea id="nNote" rows="2"></textarea></label>
   <label>Your name or handle for the credits (optional)<input id="nWho"></label>
@@ -474,7 +475,7 @@ function openFix(id){$('#fixF').reset();$('#xMsg').textContent='';xSer='All';xGr
 function fixText(){const c=byId(fixId);let t=`**Character:** ${c.name} (id \`${c.id}\`, ${c.sk||''} · ${c.group||''}, currently ${fmt(c.m)})\n\n`;
  $('#xSecs').querySelectorAll('[data-k]').forEach(x=>{if(!x.checked)return;const k=x.dataset.k,l=SECS.find(s=>s[0]===k)[1];t+=`### ${l}\n${$('#xSecs').querySelector(`[data-c="${k}"]`).value.trim()}\n\n**Source:** ${$('#xSecs').querySelector(`[data-s="${k}"]`).value.trim()}\n\n`});
  const f=$('#xFree').value.trim();if(f)t+=`### Other notes\n${f}\n\n`;const w=$('#xWho').value.trim();if(w)t+=`**Credit as:** ${w}\n`;return t}
-function fixOk(){if(!fixId){$('#xMsg').textContent='Tap a character first.';return false}const any=[...$('#xSecs').querySelectorAll('[data-k]')].some(x=>x.checked);if(!any&&!$('#xFree').value.trim()){$('#xMsg').textContent='Tick at least one item, or add a note.';return false}return $('#fixF').reportValidity()}
+function fixOk(){if(!fixId){$('#xMsg').textContent='Tap a character first.';return false}const any=[...$('#xSecs').querySelectorAll('[data-k]')].some(x=>x.checked);if(!any&&!$('#xFree').value.trim()){$('#xMsg').textContent='Tick at least one item, or add a note.';return false}return reqOk($('#fixF'),$('#xMsg'))}
 let FORMKEY='647448b6-4390-4804-a3ef-c955694cdda5';fetch('contact.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{if(j.web3forms_key)FORMKEY=j.web3forms_key}).catch(()=>{});
 function sendForm(subject,body,who,mail,msgEl,btn,dlg){if(!FORMKEY){msgEl.textContent='Sending isn\'t switched on yet. Tap Copy text to keep your report.';return}btn.disabled=true;msgEl.textContent='Sending…';
  const d={access_key:FORMKEY,subject,from_name:'Transformers Scale Chart',message:body,name:who||'Anonymous',page:location.href,botcheck:''};if(mail){d.email=mail;d.replyto=mail}
@@ -484,8 +485,9 @@ $('#fixF').onsubmit=e=>{e.preventDefault();if(!fixOk())return;sendForm('Scale ch
 $('#xCopy').onclick=()=>{if(fixOk())copyTxt(fixText(),$('#xMsg'))};$('#xCancel').onclick=()=>$('#fix').close();
 function openNew(){$('#newF').reset();$('#nMsg').textContent='';fixList();markReq($('#newc'));$('#newc').showModal()}
 function newText(){const g=id=>$(id).value.trim();let t=`**Name:** ${g('#nName')}\n**Series:** ${g('#nSer')}\n**Faction:** ${g('#nFac')}\n`;if(g('#nGrp'))t+=`**Group/team:** ${g('#nGrp')}\n`;t+=`**Height:** ${g('#nH')}\n**Image:** ${g('#nImg')}\n\n**Source:** ${g('#nSrc')}\n`;if(g('#nNote'))t+=`\n**Notes:** ${g('#nNote')}\n`;if(g('#nWho'))t+=`\n**Credit as:** ${g('#nWho')}\n`;return t}
-$('#newF').onsubmit=e=>{e.preventDefault();if(!$('#newF').reportValidity())return;sendForm('Scale chart new character: '+$('#nName').value.trim(),newText(),$('#nWho').value.trim(),$('#nMail').value.trim(),$('#nMsg'),$('#nSend'),$('#newc'))};
-$('#nCopy').onclick=()=>{if($('#newF').reportValidity())copyTxt(newText(),$('#nMsg'))};$('#nCancel').onclick=()=>$('#newc').close();
+function reqOk(form,msgEl){const bad=[...form.querySelectorAll('[required]')].filter(x=>!x.closest('[hidden]')&&!x.value.trim());form.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));if(!bad.length)return true;bad.forEach(x=>x.classList.add('bad'));const nm=bad.map(x=>{const l=x.closest('label');return l?((l.querySelector('.lt')||l).textContent.replace('*','').trim()):'a field'});msgEl.textContent='Please fill in: '+[...new Set(nm)].join(', ');bad[0].scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>bad[0].focus({preventScroll:true}),350);return false}
+document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('bad')&&e.target.value.trim())e.target.classList.remove('bad')});$('#newF').onsubmit=e=>{e.preventDefault();if(!reqOk($('#newF'),$('#nMsg')))return;sendForm('Scale chart new character: '+$('#nName').value.trim(),newText(),$('#nWho').value.trim(),$('#nMail').value.trim(),$('#nMsg'),$('#nSend'),$('#newc'))};
+$('#nCopy').onclick=()=>{if(reqOk($('#newF'),$('#nMsg')))copyTxt(newText(),$('#nMsg'))};$('#nCancel').onclick=()=>$('#newc').close();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;e.preventDefault();b.dataset.open==='fix'?openFix(sel.length===1?sel[0]:null):openNew()});
 
 }
