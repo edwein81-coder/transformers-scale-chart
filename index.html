@@ -291,8 +291,8 @@ dialog::backdrop{background:#0008}
 <script>
 {
 const GBASE=g=>{let b=(g||'').replace(/\s*\(.*?\)\s*$/,'').trim();if(b==='Cybertrons')b='Autobots';if(b==='Destrons')b='Decepticons';return b};
-const GPAR={Aerialbots:'Autobots',Dinobots:'Autobots','Female Autobots':'Autobots',Protectobots:'Autobots',Technobots:'Autobots',Throttlebots:'Autobots',Battlechargers:'Decepticons',Combaticons:'Decepticons',Coneheads:'Decepticons',Constructicons:'Decepticons',Insecticons:'Decepticons',Stunticons:'Decepticons',Terrorcons:'Decepticons','Triple Changers':'Decepticons'};
-const GRPS=c=>{const b=GBASE(c.group),r=[b];if(GPAR[b])r.push(GPAR[b]);if(b==='Predacons'&&!/\(/.test(c.group||''))r.push('Decepticons');return r};
+const GSUB=new Set(['Aerialbots','Dinobots','Female Autobots','Protectobots','Technobots','Throttlebots','Battlechargers','Combaticons','Coneheads','Constructicons','Insecticons','Stunticons','Terrorcons','Triple Changers','Firecons']);
+const GRPS=c=>{const b=GBASE(c.group);if(GSUB.has(b)||(b==='Predacons'&&!/\(/.test(c.group||'')))return [c.faction==='decepticon'?'Decepticons':'Autobots'];return [b]};
 const GTOP=['Autobots','Decepticons','Maximals','Predacons','Vehicons'];
 const GLIST=L=>{const set=new Set(L.flatMap(GRPS));return [...GTOP.filter(g=>set.has(g)),...[...set].filter(g=>!GTOP.includes(g)).sort((a,b)=>a.localeCompare(b))]};
 const $=s=>document.querySelector(s);
