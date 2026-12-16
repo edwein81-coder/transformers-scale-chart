@@ -197,22 +197,26 @@ body::before{background:linear-gradient(160deg,#eef0f3,#d3d8de 45%,#e9ecef 70%,#
 @media(max-width:600px){.spair{grid-template-columns:1fr}}
 .mvsel{display:grid;gap:3px;font-size:13px;color:var(--mut)}.mvsel select{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:15px;background:var(--bg);color:var(--ink);width:100%}
 .srcs{display:grid;gap:2px;margin-top:4px}.srcl{font-size:12px;color:#1f5fa8;text-decoration:underline;cursor:pointer;word-break:break-word}
+.advg{grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.advg label{display:grid;gap:3px;font-size:13px;color:var(--mut);min-width:0}
+.advg input,.advg select{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:15px;background:var(--bg);color:var(--ink);width:100%;min-width:0}
+.advg .w2{grid-column:1/-1}
 </style>
 <section class="roster">
   <div class="rhead"><h2 class="disp">Roster</h2></div>
   <div class="sbar"><input class="search" id="q" type="search" placeholder="Search by name" aria-label="Search by character name"><button type="button" id="advbtn" class="search" aria-expanded="false" aria-controls="adv">More filters</button></div>
-  <div id="adv" hidden style="display:none;flex-wrap:wrap;gap:6px;margin:6px 0">
-    <input class="search" data-f="group" placeholder="Group" aria-label="Group contains">
-    <input class="search" data-f="teams" placeholder="Team" aria-label="Team contains">
-    <input class="search" data-f="sk" placeholder="Series" aria-label="Series contains">
-    <input class="search" data-f="studio" placeholder="Studio" aria-label="Studio contains">
-    <input class="search" data-f="sub" placeholder="Notes / source" aria-label="Notes or source contain">
-    <select class="search" data-f="faction" aria-label="Faction"><option value="">Any faction</option><option value="autobot">Autobot / hero</option><option value="decepticon">Decepticon / villain</option><option value="neutral">Neutral</option><option value="human">Human</option></select>
-    <input class="search" data-f="min" type="number" step="0.1" placeholder="Min m" aria-label="Minimum height in metres" style="max-width:90px">
-    <input class="search" data-f="max" type="number" step="0.1" placeholder="Max m" aria-label="Maximum height in metres" style="max-width:90px">
-    <select class="search" data-f="conf" aria-label="Height confidence"><option value="">Any height</option><option value="off">Official heights only</option><option value="est">Estimates only</option></select>
-    <select class="search" data-f="art" aria-label="Art type"><option value="">Any art</option><option value="official">Official art only</option><option value="fan">Fan / placeholder art</option><option value="marvel">Has Marvel art</option></select>
-    <button type="button" id="advclr" class="search" style="flex:0 0 auto;cursor:pointer">Clear</button>
+  <div id="adv" hidden style="display:none" class="advg">
+    <label>Group contains<input data-f="group" placeholder="e.g. Autobots"></label>
+    <label>Team contains<input data-f="teams" placeholder="e.g. Stunticons"></label>
+    <label>Series contains<input data-f="sk" placeholder="e.g. Beast Wars"></label>
+    <label>Studio contains<input data-f="studio" placeholder="e.g. Toei"></label>
+    <label class="w2">Notes or source contain<input data-f="sub" placeholder="e.g. D.M, Ark, commercial"></label>
+    <label>Faction<select data-f="faction"><option value="">Any faction</option><option value="autobot">Autobot / hero</option><option value="decepticon">Decepticon / villain</option><option value="neutral">Neutral</option><option value="human">Human</option></select></label>
+    <label>Height confidence<select data-f="conf"><option value="">Any height</option><option value="off">Official heights only</option><option value="est">Estimates only</option></select></label>
+    <label>Min height (m)<input data-f="min" type="number" step="0.1" inputmode="decimal" placeholder="0"></label>
+    <label>Max height (m)<input data-f="max" type="number" step="0.1" inputmode="decimal" placeholder="any"></label>
+    <label class="w2">Art<select data-f="art"><option value="">Any art</option><option value="official">Official art only</option><option value="fan">Fan / placeholder art</option><option value="marvel">Has Marvel art</option></select></label>
+    <button type="button" id="advclr" class="mini w2">Clear these filters</button>
   </div>
   <div class="filters"><label>Series<select id="fSer"></select></label><label>Group<select id="fGrp"></select></label><label id="fTmL">Team<select id="fTm"></select></label><label>Sort<select id="sort" aria-label="Sort roster"><option value="group">By group</option><option value="az">A–Z</option><option value="za">Z–A</option><option value="tall">Tallest first</option><option value="short">Shortest first</option></select></label></div>
   <details class="scale" id="scalebox"><summary>Height settings <small id="scaleSum"></small></summary><div class="in"><label class="mvsel">G1 version<select id="mvsSel"><option value="sunbow">Cartoon (Sunbow)</option><option value="marvel">Marvel comics</option><option value="both">Both (Sunbow and Marvel)</option></select></label><select id="src" hidden><option value="sunbow">s</option><option value="toei">t</option></select><select id="mvs" hidden><option value="sunbow">s</option><option value="marvel">m</option><option value="both">b</option></select><div id="scaleIn" class="in2"></div></div></details>
@@ -320,7 +324,7 @@ const ADV={};const advOK=c=>{const has=(v,t)=>!v||String(t||'').toLowerCase().in
   if(ADV.art==='official'&&c.art)return false; if(ADV.art==='fan'&&!c.art)return false; if(ADV.art==='marvel'&&!c.mimg&&c.studio!=='Marvel Comics')return false;
   return true};
 const advCount=()=>Object.values(ADV).filter(Boolean).length;
-const advLabel=()=>{const n=advCount();$('#advbtn').textContent=n?`Advanced (${n})`:'Advanced'};
+const advLabel=()=>{const n=advCount();$('#advbtn').textContent=n?`More filters (${n})`:'Advanced'};
 document.addEventListener('DOMContentLoaded',()=>{});
 let cache=null;const all=()=>{if(cache)return cache;const l=raw(),f=factors(l);return cache=l.map(c=>{const k=serKey(c),x=f[k]||1;return {...c,sk:k,m:c.m0*x,scaled:x!==1}})};
 const dirty=()=>{cache=null};
@@ -435,7 +439,7 @@ $('#spread').value=spread;$('#spread').oninput=e=>{spread=+e.target.value;save()
 const applyAcc=a=>{document.documentElement.dataset.accent=a==='gold'?'silver':'gold';$('#tGold').setAttribute('aria-pressed',a==='gold');$('#tSil').setAttribute('aria-pressed',a==='silver');store.set('bgtheme',a)};
 applyAcc(store.get('bgtheme','gold'));$('#tGold').onclick=()=>applyAcc('gold');$('#tSil').onclick=()=>applyAcc('silver');
 $('#q').oninput=drawCards;
-$('#advbtn').onclick=()=>{const a=$('#adv'),open=a.hidden;a.hidden=!open;a.style.display=open?'flex':'none';$('#advbtn').setAttribute('aria-expanded',open)};
+$('#advbtn').onclick=()=>{const a=$('#adv'),open=a.hidden;a.hidden=!open;a.style.display=open?'grid':'none';$('#advbtn').setAttribute('aria-expanded',open)};
 $('#adv').oninput=e=>{const f=e.target.dataset.f;if(!f)return;ADV[f]=e.target.value.trim().toLowerCase();advLabel();drawCards()};
 $('#advclr').onclick=()=>{for(const k in ADV)delete ADV[k];document.querySelectorAll('#adv [data-f]').forEach(el=>el.value='');advLabel();drawCards()};$('#sort').value=store.get('sort','group');$('#src').value=src;$('#mvs').value=mvs;$('#mvsSel').value=mvs;$('#mvsSel').onchange=()=>{$('#mvs').value=$('#mvsSel').value;$('#mvs').onchange()};$('#mvs').onchange=()=>{mvs=$('#mvs').value;store.set('mvs',mvs);if(mvs!=='both'){sel=[...new Set(sel.map(x=>x.replace(/__mv$/,'')))]}dirty();drawCards();drawStage()};$('#src').onchange=()=>{src=$('#src').value;store.set('src',src);dirty();drawCards();drawStage()};
 $('#sort').onchange=()=>{store.set('sort',$('#sort').value);drawCards()};
