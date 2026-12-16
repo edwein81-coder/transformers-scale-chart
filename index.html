@@ -237,6 +237,12 @@ dialog::backdrop{background:#0008}
 .dlg .chk input{min-height:0;width:20px;height:20px}
 #prev{max-height:140px;max-width:100%;justify-self:center;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/16px 16px;border-radius:8px}
 </style>
+<dialog id="exp"><form method="dialog" class="dlg"><h3 style="margin:0 0 8px">Line-up image</h3>
+<p class="note" style="margin:0 0 8px">Save the picture, then upload it with your post (on TFW2005, use "Attach files" or your image host). Credits and the site address are printed on the image.</p>
+<label class="mvsel" style="margin-bottom:8px">Background<select id="expBg"><option value="light">Light</option><option value="dark">Dark</option><option value="clear">Transparent</option></select></label>
+<div style="max-height:55vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/16px 16px"><img id="expImg" alt="Line-up preview" style="display:block;width:100%"></div>
+<p class="note" id="expMsg" style="margin:6px 0 0"></p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="mini pri" id="expDl">Download PNG</button><button type="button" class="mini" id="expShare" hidden>Share…</button><button type="button" class="mini" id="expCopy">Copy image</button><button class="mini" value="close">Close</button></div></form></dialog>
 <dialog id="fix"><form class="dlg" id="fixF" method="dialog" novalidate>
   <h3>Suggest a correction</h3>
   <p class="note" style="margin:0">One character at a time. Pick the character, tick what needs fixing, and include a source for any change.</p>
@@ -309,7 +315,7 @@ const store={get(k,d){try{const v=localStorage.getItem('tfscale.'+k);return v?JS
 let REFS=[],REFBY={},BASE=[],edits=store.get('edits',{}),custom=store.get('custom',[]),sel=store.get('sel',['optimus','megatron','bumblebee','starscream']);
 let mode=store.get('mode','side'),unit=store.get('unit','m'),grp='All',ser='All',tm='All',spread=store.get('spread',35),scl=store.get('scale2',{}),src='sunbow',mvs=store.get('mvs','sunbow');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MVF=1.5;const raw=()=>{const out=[];BASE.concat(custom).forEach(c=>{const e=edits[c.id]||{};const mo=c.studio==='Marvel Comics',mk=(mv,dup)=>({...c,id:dup?c.id+'__mv':c.id,base:c.id,_mv:mv,series:c.series||'G1',studio:mv?'Marvel Comics':(c.studio||''),name:(e.name??c.name)+(dup?' (Marvel)':''),m0:e.m??(mv?(c.mv??c.m*MVF):(src==='toei'&&c.mt!=null?c.mt:c.m)),guess:e.name?false:c.guess,est:e.m!=null?false:(mv&&c.mv==null?true:!!c.est),...(mv&&c.mimg?{art:c.mart||undefined,artby:undefined,sub:c.mvsrc||'Marvel comics art'}:{})});
+const MVF=1.5;const raw=()=>{const out=[];BASE.concat(custom).forEach(c=>{const e=edits[c.id]||{};const mo=c.studio==='Marvel Comics',mk=(mv,dup)=>({...c,id:dup?c.id+'__mv':c.id,base:c.id,_mv:mv,series:c.series||'G1',studio:mv?'Marvel Comics':(c.studio||''),name:(e.name??c.name)+(dup?' (Marvel)':''),m0:e.m??(mv?(c.mv??c.m*MVF):(src==='toei'&&c.mt!=null?c.mt:c.m)),guess:e.name?false:c.guess,est:e.m!=null?false:(mv&&c.mv==null?true:!!c.est),...(mv&&c.mimg?{ar:c.mar||c.ar,art:c.mart||undefined,artby:undefined,sub:c.mvsrc||'Marvel comics art'}:{})});
   if(c.marvel&&(mvs==='marvel'||(mo&&mvs==='both')))out.push(mk(true,false));else{out.push(mk(false,false));if(c.marvel&&mvs==='both')out.push(mk(true,true))}});return out};
 const serKey=c=>c.series+(c.studio?' · '+c.studio:'');
 function factors(list){const f={},by={};list.forEach(c=>by[c.id]=c);
@@ -373,7 +379,7 @@ function drawTray(){
   const sorted=mode==='over'?list.slice().sort((a,b)=>b.m-a.m):list;
   const SHORT=t=>{let x=t.split(' · ')[0].replace(/\s*\(.*?\)/g,'').trim();return x.length>26?x.slice(0,25).trim()+'…':x};
   $('#tray').innerHTML=sorted.map((c,i)=>`<span class="chip" style="--c:${FAC[c.faction]}">${mode==='side'?`<span class="n">${i+1}</span>`:''}<span class="cn"><b>${esc(c.name)}${c.guess?' ?':''}</b>${c.sub?`<small class="cs" title="${esc(c.sub)}">${esc(SHORT(c.sub))}</small>`:''}</span><small class="chh"${c.est?' title="Unconfirmed height, best guess"':''}>${c.scaled?'↕ ':''}${c.est?'≈ ':''}${fmt(c.m)}</small>${mode==='side'?`<button data-mv="-1" data-id="${c.id}" aria-label="Move ${esc(c.name)} left">◀</button><button data-mv="1" data-id="${c.id}" aria-label="Move ${esc(c.name)} right">▶</button>`:''}${ADMIN?`<button data-ed="${c.id}" aria-label="Edit ${esc(c.name)}">✎</button>`:''}<button data-rm="${c.id}" aria-label="Remove ${esc(c.name)}">✕</button></span>`).join('')+
-  `${list.length>1&&mode==='side'?'<button class="mini" id="sortH">Sort by height</button>':''}${list.length?'<button class="mini" id="clr">Clear</button>':''}${ADMIN?'<button class="mini pri" id="addBtn">+ Add your own</button>':''}<button class="mini" id="fixBtn">Suggest a correction</button><button class="mini" id="newBtn">Submit a new character</button>`;
+  `${list.length>1&&mode==='side'?'<button class="mini" id="sortH">Sort by height</button>':''}${list.length?'<button class="mini pri" id="expBtn">Save as image</button><button class="mini" id="clr">Clear</button>':''}${ADMIN?'<button class="mini pri" id="addBtn">+ Add your own</button>':''}<button class="mini" id="fixBtn">Suggest a correction</button><button class="mini" id="newBtn">Submit a new character</button>`;
 }
 function drawPills(){
   const L=all().filter(c=>ser==='All'||c.sk===ser);
@@ -446,6 +452,48 @@ $('#sort').onchange=()=>{store.set('sort',$('#sort').value);drawCards()};
 $('#fSer').onchange=e=>{ser=e.target.value;drawPills();drawCards()};
 $('#fGrp').onchange=e=>{grp=e.target.value;drawPills();drawCards()};
 $('#fTm').onchange=e=>{tm=e.target.value;drawPills();drawCards()};
+
+let EXPBLOB=null;
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+async function buildExport(){
+  const list=sel.map(byId).filter(Boolean);if(!list.length)return null;
+  const bg=$('#expBg').value,dark=bg==='dark';
+  const PLOT=1000,top=110,bottom=200,axisW=90,pad=40,gap=36;
+  const maxM=Math.max(1,...list.map(c=>c.m))*1.06,ppm=PLOT/maxM;
+  const imgs=await Promise.all(list.map(c=>loadImg(IMG(c))));
+  const ws=list.map((c,i)=>{const im=imgs[i];const ar=im?im.naturalWidth/im.naturalHeight:c.ar;return Math.max(60,c.m*ppm*ar)});
+  const colW=ws.map(w=>Math.max(w,170));
+  const W=Math.max(900,axisW+pad*2+colW.reduce((a,b)=>a+b,0)+gap*(list.length-1)),H=top+PLOT+bottom;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  const ink=dark?'#f3f4f6':'#1b1b1b',mut=dark?'#9aa3af':'#5b5548';
+  if(bg!=='clear'){g.fillStyle=dark?'#16181d':'#fbf6e9';g.fillRect(0,0,W,H)}
+  const base=top+PLOT,uM=unit==='m'?1:0.3048,step=[0.5,1,2,5,10,20,50,100].find(s=>s*uM*ppm>=60)||200;
+  const GC=['#e8262b','#21c021','#e01cc6','#7b22e6','#16a6e8','#888'];let gi=0;
+  g.font='600 22px system-ui,sans-serif';g.textBaseline='middle';
+  for(let v=step;v*uM*ppm<=PLOT;v+=step){const y=base-v*uM*ppm;g.strokeStyle=GC[gi++%GC.length];g.globalAlpha=.55;g.lineWidth=2;g.beginPath();g.moveTo(axisW,y);g.lineTo(W-pad/2,y);g.stroke();g.globalAlpha=1;g.fillStyle=mut;g.fillText(+v.toFixed(1)+(unit==='m'?' m':' ft'),14,y)}
+  g.strokeStyle=ink;g.lineWidth=4;g.beginPath();g.moveTo(axisW,base);g.lineTo(W-pad/2,base);g.stroke();
+  let x=axisW+pad;
+  list.forEach((c,i)=>{const cw=colW[i],w=ws[i],h=c.m*ppm,ix=x+(cw-w)/2;
+    if(imgs[i])g.drawImage(imgs[i],ix,base-h,w,h);
+    g.textAlign='center';g.textBaseline='top';const cx=x+cw/2;
+    g.fillStyle=FAC[c.faction]||ink;g.font='700 26px system-ui,sans-serif';wrapText(g,c.name,cx,base+14,cw+gap-6,30,2);
+    g.fillStyle=ink;g.font='500 24px system-ui,sans-serif';g.fillText((c.est?'≈ ':'')+fmt(c.m),cx,base+80);
+    g.fillStyle=mut;g.font='400 18px system-ui,sans-serif';g.fillText(c.sk,cx,base+112);
+    x+=cw+gap});
+  g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=ink;g.font='800 40px system-ui,sans-serif';g.fillText('Transformers Scale Line-Up',pad,58);
+  g.fillStyle=mut;g.font='400 20px system-ui,sans-serif';g.fillText('tfscalechart.github.io  ·  fan-made, non-commercial  ·  heights are a general reference',pad,90);
+  const cr=[...new Set(list.flatMap(c=>c.artby?[c.artby]:(c.links||[]).slice(0,1).map(l=>l[0].split(' · ')[0])))];
+  g.textAlign='right';g.font='400 18px system-ui,sans-serif';if(cr.length)g.fillText('Art: '+cr.join(', ')+'  ·  Transformers © Hasbro / Takara Tomy',W-pad,H-14);else g.fillText('Transformers © Hasbro / Takara Tomy',W-pad,H-14);
+  return cv}
+function wrapText(g,t,x,y,maxW,lh,maxL){const words=t.split(' ');let line='',n=0;for(let i=0;i<words.length;i++){const test=line?line+' '+words[i]:words[i];if(g.measureText(test).width>maxW&&line){g.fillText(line,x,y+n*lh);n++;line=words[i];if(n>=maxL-1){line=words.slice(i).join(' ');while(g.measureText(line+'…').width>maxW&&line.length>1)line=line.slice(0,-1);if(line!==words.slice(i).join(' '))line+='…';break}}else line=test}g.fillText(line,x,y+n*lh)}
+async function openExport(){$('#expMsg').textContent='Drawing…';$('#exp').showModal();const cv=await buildExport();if(!cv){$('#expMsg').textContent='Pick some robots first.';return}
+  cv.toBlob(b=>{EXPBLOB=b;$('#expImg').src=URL.createObjectURL(b);$('#expMsg').textContent=`${cv.width} × ${cv.height} px`;
+    try{$('#expShare').hidden=!(navigator.canShare&&navigator.canShare({files:[new File([b],'lineup.png',{type:'image/png'})]}))}catch(e){$('#expShare').hidden=true}},'image/png')}
+const expName=()=>'tf-lineup-'+sel.map(id=>(byId(id)||{}).name||id).join('-').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,60)+'.png';
+$('#expBg').onchange=openExport;
+$('#expDl').onclick=()=>{if(!EXPBLOB)return;const a=document.createElement('a');a.href=URL.createObjectURL(EXPBLOB);a.download=expName();document.body.appendChild(a);a.click();a.remove()};
+$('#expShare').onclick=()=>{if(EXPBLOB)navigator.share({files:[new File([EXPBLOB],expName(),{type:'image/png'})],title:'Transformers Scale Line-Up'}).catch(()=>{})};
+$('#expCopy').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':EXPBLOB})]);$('#expMsg').textContent='Copied. Paste it into your post.'}catch(e){$('#expMsg').textContent='Copying images isn\'t supported here. Use Download instead.'}};
 $('#cards').onclick=e=>{const u=e.target.closest('[data-url]');if(u){e.stopPropagation();window.open(u.dataset.url,'_blank','noopener');return}const b=e.target.closest('.card');if(!b)return;const id=b.dataset.id;sel=sel.includes(id)?sel.filter(x=>x!==id):[...sel,id];render()};
 $('#tray').onclick=e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.rm){sel=sel.filter(x=>x!==t.dataset.rm);render()}
@@ -454,7 +502,7 @@ $('#tray').onclick=e=>{const t=e.target.closest('button');if(!t)return;
   else if(t.id==='clr'){sel=[];render()}
   else if(t.id==='sortH'){sel=sel.slice().sort((a,b)=>byId(b).m-byId(a).m);render()}
   else if(t.id==='addBtn')openAdd();
-  else if(t.id==='fixBtn')openFix(sel.length===1?sel[0]:null);
+  else if(t.id==='expBtn')openExport(); else if(t.id==='fixBtn')openFix(sel.length===1?sel[0]:null);
   else if(t.id==='newBtn')openNew()};
 
 let editing=null;
