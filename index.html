@@ -176,9 +176,22 @@ body::before{background:linear-gradient(160deg,#eef0f3,#d3d8de 45%,#e9ecef 70%,#
 .srow select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:16px;background:var(--bg);color:var(--ink);width:100%}
 .srow .fx{font-size:14px;color:var(--mut)}
 @media(max-width:600px){.srow .pick{grid-template-columns:1fr}.srow .pick span{display:none}}
+.sbar{display:flex;gap:8px;margin:0 0 8px}
+.sbar .search{max-width:none}
+.sbar #advbtn{flex:0 0 auto;cursor:pointer;font-size:15px}
+.filters{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px!important;margin:0 0 10px!important}
+.filters label{flex:none!important}
+.filters select,.opts select{width:100%;min-width:0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.opts label{display:grid;gap:3px;font-size:13px;color:var(--mut)}
+.opts select{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:15px;background:var(--bg);color:var(--ink)}
+.in2{display:grid;gap:12px}
+.scale summary small{font-size:13px}
+@media(max-width:600px){.filters{grid-template-columns:1fr 1fr}.scale summary small{display:none}}
 </style>
 <section class="roster">
-  <div class="rhead"><h2 class="disp">Roster</h2><select class="search" id="sort" aria-label="Sort roster" style="flex:0 0 auto;max-width:170px"><option value="group">Sort: by group</option><option value="az">Sort: A–Z</option><option value="za">Sort: Z–A</option><option value="tall">Sort: tallest first</option><option value="short">Sort: shortest first</option></select><input class="search" id="q" type="search" placeholder="Search by name" aria-label="Search by character name"><button type="button" id="advbtn" class="search" style="flex:0 0 auto;cursor:pointer" aria-expanded="false" aria-controls="adv">Advanced</button></div>
+  <div class="rhead"><h2 class="disp">Roster</h2></div>
+  <div class="sbar"><input class="search" id="q" type="search" placeholder="Search by name" aria-label="Search by character name"><button type="button" id="advbtn" class="search" aria-expanded="false" aria-controls="adv">More filters</button></div>
   <div id="adv" hidden style="display:none;flex-wrap:wrap;gap:6px;margin:6px 0">
     <input class="search" data-f="group" placeholder="Group" aria-label="Group contains">
     <input class="search" data-f="teams" placeholder="Team" aria-label="Team contains">
@@ -192,9 +205,8 @@ body::before{background:linear-gradient(160deg,#eef0f3,#d3d8de 45%,#e9ecef 70%,#
     <select class="search" data-f="art" aria-label="Art type"><option value="">Any art</option><option value="official">Official art only</option><option value="fan">Fan / placeholder art</option><option value="marvel">Has Marvel art</option></select>
     <button type="button" id="advclr" class="search" style="flex:0 0 auto;cursor:pointer">Clear</button>
   </div>
-  <div class="srcrow" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0"><label for="src" style="font-size:.9em">Japanese heights (Toei / Battlestars):</label><select class="search" id="src" style="flex:0 0 auto;max-width:260px"><option value="sunbow">Matched to Sunbow scale</option><option value="toei">As drawn on Japanese charts</option></select></div><div class="srcrow" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0"><label for="mvs" style="font-size:.9em">G1 heights:</label><select class="search" id="mvs" style="flex:0 0 auto;max-width:260px"><option value="sunbow">Cartoon (Sunbow)</option><option value="marvel">Marvel comics</option></select></div>
-  <details class="scale" id="scalebox"><summary>Series scale <small id="scaleSum"></small></summary><div class="in" id="scaleIn"></div></details>
-  <div class="filters"><label>Series<select id="fSer"></select></label><label>Group<select id="fGrp"></select></label><label id="fTmL">Team<select id="fTm"></select></label></div>
+  <div class="filters"><label>Series<select id="fSer"></select></label><label>Group<select id="fGrp"></select></label><label id="fTmL">Team<select id="fTm"></select></label><label>Sort<select id="sort" aria-label="Sort roster"><option value="group">By group</option><option value="az">A–Z</option><option value="za">Z–A</option><option value="tall">Tallest first</option><option value="short">Shortest first</option></select></label></div>
+  <details class="scale" id="scalebox"><summary>Height settings <small id="scaleSum"></small></summary><div class="in"><div class="opts"><label>Japanese series (Toei / Battlestars)<select id="src"><option value="sunbow">Matched to Sunbow scale</option><option value="toei">As drawn on Japanese charts</option></select></label><label>G1 heights<select id="mvs"><option value="sunbow">Cartoon (Sunbow)</option><option value="marvel">Marvel comics</option></select></label></div><div id="scaleIn" class="in2"></div></div></details>
   <div class="cards" id="cards"><p class="note">Loading the roster…</p></div>
   <details class="refs" id="creditbox"><summary>Sources &amp; credits</summary><div class="in" id="creditlist"><p class="note">Loading…</p></div></details>
   <details class="refs" id="refbox"><summary>Published height references</summary><div class="in"><p class="note">Heights quoted in scale charts, bios, manga and guides, kept here so the line-up can be checked or corrected later. Entries linked to a robot show up on its card. Your current heights are unchanged.</p><input class="search" id="rq" type="search" placeholder="Search references" aria-label="Search references" style="max-width:100%"><div id="reflist"></div></div></details>
