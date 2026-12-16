@@ -54,6 +54,7 @@ body::before{background:linear-gradient(160deg,#eef0f3,#d3d8de 45%,#e9ecef 70%,#
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}.filters label{display:grid;gap:3px;font-size:13px;color:var(--mut);flex:1 1 150px}.filters select{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:15px;background:var(--card);color:var(--ink)}
 .dlg textarea{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px;background:var(--bg);color:var(--ink);font:inherit}
 #fix [hidden],#newc [hidden]{display:none!important}
+.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;max-height:46vh;overflow:auto;margin-top:8px;padding:2px}.xgrid button{display:grid;justify-items:center;gap:2px;padding:6px 4px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;background:var(--bg);font-size:12px;line-height:1.15;color:var(--ink)}.xgrid img{width:64px;height:72px;object-fit:contain}.xgrid small{color:var(--mut);font-size:10.5px}
 .xcard{display:flex;gap:12px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}.xcard img{width:96px;height:120px;object-fit:contain}.xcard small{display:block;color:var(--mut)}
 .lbl{margin:6px 0 2px;font-weight:600}.xsec{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}.xsec .in{display:grid;gap:6px;margin-top:6px}.xsec .in[hidden]{display:none}
 .about .acts,.intro .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
@@ -80,7 +81,7 @@ body::before{background:linear-gradient(160deg,#eef0f3,#d3d8de 45%,#e9ecef 70%,#
 </header>
 <section class="intro"><h2>A free Transformers size reference</h2>
 <p>The <b>Transformers Scale Chart</b> lines up characters by their robot-mode height, side by side or overlapped, so you can see how they compare. It's a free fan resource for collectors, customizers, artists and anyone curious. G1 cartoon scale is the base, with the Japanese series, Marvel comics, Beast Wars, the films and more alongside it. Every height and image is sourced; see Sources &amp; credits.</p>
-<p class="help"><b>Help is welcome.</b> Have an official model sheet, scale chart or reference? Spotted a wrong height or a missing character? Use the forms below. Please include the source.</p><div class="acts"><button class="mini" data-open="fix">Suggest a correction</button><button class="mini" data-open="new">Submit a new character</button></div></section>
+<p class="help"><b>Help is welcome.</b> Have an official model sheet, scale chart or reference? Spotted a wrong height or a missing character? Use the forms below, no account needed. Please include the source.</p><div class="acts"><button class="mini" data-open="fix">Suggest a correction</button><button class="mini" data-open="new">Submit a new character</button></div></section>
 
 
 <style>
@@ -211,16 +212,20 @@ dialog::backdrop{background:#0008}
 <dialog id="fix"><form class="dlg" id="fixF" method="dialog">
   <h3>Suggest a correction</h3>
   <p class="note" style="margin:0">One character at a time. Pick the character, tick what needs fixing, and include a source for any change.</p>
-  <label>Character<input id="xPick" list="xList" placeholder="Start typing a name" autocomplete="off" required></label><datalist id="xList"></datalist>
-  <div id="xCard" class="xcard" hidden></div>
+  <div id="xPicker"><p class="lbl" style="margin-top:0">Find the character, then tap it</p>
+   <div class="filters"><label>Series<select id="xSer"></select></label><label>Group<select id="xGrp"></select></label></div>
+   <input class="search" id="xQ" type="search" placeholder="Search by name" aria-label="Search by name" style="max-width:100%;width:100%">
+   <div class="xgrid" id="xGrid"></div><p class="note" id="xMore" style="margin:4px 0 0"></p></div>
+  <div id="xCard" class="xcard" hidden></div><button type="button" class="mini" id="xChange" hidden>Choose a different character</button>
   <div id="xBody" hidden>
    <p class="lbl">What needs correcting?</p>
    <div id="xSecs"></div>
    <label>Anything else (optional)<textarea id="xFree" rows="3" placeholder="Other notes"></textarea></label>
    <label>Your name or handle for the credits (optional)<input id="xWho"></label>
+   <label>Your email, only if you'd like a reply (optional)<input id="xMail" type="email"></label>
   </div>
   <p class="note" id="xMsg" style="margin:0"></p>
-  <div class="row"><button type="button" class="mini" id="xCancel">Cancel</button><button type="button" class="mini" id="xCopy">Copy text</button><button class="mini pri" id="xSend">Send via GitHub</button></div>
+  <div class="row"><button type="button" class="mini" id="xCancel">Cancel</button><button type="button" class="mini" id="xCopy">Copy text</button><button class="mini pri" id="xSend">Send</button></div>
 </form></dialog>
 <dialog id="newc"><form class="dlg" id="newF" method="dialog">
   <h3>Submit a new character</h3>
@@ -234,8 +239,9 @@ dialog::backdrop{background:#0008}
   <label>Source for the image and height<textarea id="nSrc" rows="2" placeholder="Book, episode, chart, website or artist" required></textarea></label>
   <label>Notes (optional)<textarea id="nNote" rows="2"></textarea></label>
   <label>Your name or handle for the credits (optional)<input id="nWho"></label>
+  <label>Your email, only if you'd like a reply (optional)<input id="nMail" type="email"></label>
   <p class="note" id="nMsg" style="margin:0"></p>
-  <div class="row"><button type="button" class="mini" id="nCancel">Cancel</button><button type="button" class="mini" id="nCopy">Copy text</button><button class="mini pri">Send via GitHub</button></div>
+  <div class="row"><button type="button" class="mini" id="nCancel">Cancel</button><button type="button" class="mini" id="nCopy">Copy text</button><button class="mini pri" id="nSend">Send</button></div>
 </form></dialog>
 <dialog id="edit"><form class="dlg" id="editF" method="dialog">
   <h3 id="eTitle">Edit robot</h3>
@@ -445,24 +451,36 @@ render();
 const REPO='https://github.com/edwein81-coder/transformers-scale-chart';
 const SECS=[['name','Name is wrong or misspelled'],['height','Height is wrong'],['wrongimg','Image shows the wrong character'],['betterimg','Better or official image available'],['series','Series, studio, group or team is wrong'],['faction','Faction is wrong'],['credit','Source or credit is wrong or missing'],['missingmode','A mode or version is missing']];
 let fixId=null;
-function fixList(){const L=all();$('#xList').innerHTML=L.map(c=>`<option value="${esc(c.name)} — ${esc(c.sk||'')} · ${esc(c.group||'')}">`).join('');$('#serList2').innerHTML=[...new Set(L.map(c=>c.sk))].map(s=>`<option value="${esc(s)}">`).join('')}
-function fixShow(id){fixId=id;const c=id&&byId(id);$('#xCard').hidden=$('#xBody').hidden=!c;if(!c)return;
- $('#xCard').innerHTML=`<img src="${IMG(c)}" alt=""><div><b>${esc(c.name)}</b><small>${esc(c.sk||'')} · ${esc(c.group||'')}</small><small>${c.est?'≈ ':''}${fmt(c.m)}${c.est?' (unconfirmed)':''}</small><small style="margin-top:4px">${esc(c.sub||'')}</small><small style="margin-top:4px"><i>Is this the right character?</i></small></div>`;
- $('#xSecs').innerHTML=SECS.map(([k,l])=>`<div class="xsec"><label class="chk"><input type="checkbox" data-k="${k}">${l}</label><div class="in" hidden><label>What should it be?<textarea rows="2" data-c="${k}"></textarea></label><label>Source (required)<input data-s="${k}" placeholder="Chart, book, episode, link…"></label></div></div>`).join('')}
+let xSer='All',xGrp='All';
+function fixList(){$('#serList2').innerHTML=[...new Set(all().map(c=>c.sk))].map(v=>`<option value="${esc(v)}">`).join('');xDraw()}
+function xDraw(){const op=(v,l,cur)=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`;const A=all();
+ const sers=[...new Set(A.map(c=>c.sk))];const L1=A.filter(c=>xSer==='All'||c.sk===xSer);const gs=[...new Set(L1.map(c=>c.group))];if(!gs.includes(xGrp))xGrp='All';
+ $('#xSer').innerHTML=['All',...sers].map(g=>op(g,g==='All'?'All series':g,xSer)).join('');$('#xGrp').innerHTML=['All',...gs].map(g=>op(g,g==='All'?'All groups':g,xGrp)).join('');
+ const q=$('#xQ').value.trim().toLowerCase();const L=L1.filter(c=>(xGrp==='All'||c.group===xGrp)&&(!q||c.name.toLowerCase().includes(q)));const N=120;
+ $('#xGrid').innerHTML=L.slice(0,N).map(c=>`<button type="button" data-x="${c.id}" style="--c:${FAC[c.faction]}"><img src="${IMG(c)}" alt="" loading="lazy"><span>${esc(c.name)}</span><small>${esc(c.sk||'')}</small></button>`).join('')||'<p class="note">No characters match.</p>';
+ $('#xMore').textContent=L.length>N?`Showing ${N} of ${L.length}. Use the filters or search to narrow it down.`:''}
+$('#xSer').onchange=e=>{xSer=e.target.value;xDraw()};$('#xGrp').onchange=e=>{xGrp=e.target.value;xDraw()};$('#xQ').oninput=xDraw;
+$('#xGrid').onclick=e=>{const b=e.target.closest('[data-x]');if(b)fixShow(b.dataset.x)};
+$('#xChange').onclick=()=>fixShow(null);
 $('#xSecs').onchange=e=>{const k=e.target.dataset.k;if(!k)return;const box=e.target.closest('.xsec').querySelector('.in');box.hidden=!e.target.checked;box.querySelectorAll('textarea,input').forEach(x=>x.required=e.target.checked)};
-$('#xPick').oninput=()=>{const v=$('#xPick').value,L=all();const c=L.find(c=>`${c.name} — ${c.sk||''} · ${c.group||''}`===v)||(L.filter(c=>c.name.toLowerCase()===v.trim().toLowerCase()).length===1?L.find(c=>c.name.toLowerCase()===v.trim().toLowerCase()):null);fixShow(c?c.id:null)};
-function openFix(id){$('#fixF').reset();$('#xMsg').textContent='';fixList();fixShow(id);if(id){const c=byId(id);$('#xPick').value=`${c.name} — ${c.sk||''} · ${c.group||''}`}$('#fix').showModal()}
+function fixShow(id){fixId=id;const c=id&&byId(id);$('#xCard').hidden=$('#xBody').hidden=$('#xChange').hidden=!c;$('#xPicker').hidden=!!c;if(!c)return;
+ $('#xCard').innerHTML=`<img src="${IMG(c)}" alt=""><div><b>${esc(c.name)}</b><small>${esc(c.sk||'')} · ${esc(c.group||'')}</small><small>${c.est?'≈ ':''}${fmt(c.m)}${c.est?' (unconfirmed)':''}</small><small style="margin-top:4px">${esc(c.sub||'')}</small></div>`;
+ $('#xSecs').innerHTML=SECS.map(([k,l])=>`<div class="xsec"><label class="chk"><input type="checkbox" data-k="${k}">${l}</label><div class="in" hidden><label>What should it be?<textarea rows="2" data-c="${k}"></textarea></label><label>Source (required)<input data-s="${k}" placeholder="Chart, book, episode, link…"></label></div></div>`).join('')}
+function openFix(id){$('#fixF').reset();$('#xMsg').textContent='';xSer='All';xGrp='All';fixList();fixShow(id);$('#fix').showModal()}
 function fixText(){const c=byId(fixId);let t=`**Character:** ${c.name} (id \`${c.id}\`, ${c.sk||''} · ${c.group||''}, currently ${fmt(c.m)})\n\n`;
  $('#xSecs').querySelectorAll('[data-k]').forEach(x=>{if(!x.checked)return;const k=x.dataset.k,l=SECS.find(s=>s[0]===k)[1];t+=`### ${l}\n${$('#xSecs').querySelector(`[data-c="${k}"]`).value.trim()}\n\n**Source:** ${$('#xSecs').querySelector(`[data-s="${k}"]`).value.trim()}\n\n`});
  const f=$('#xFree').value.trim();if(f)t+=`### Other notes\n${f}\n\n`;const w=$('#xWho').value.trim();if(w)t+=`**Credit as:** ${w}\n`;return t}
-function fixOk(){if(!fixId){$('#xMsg').textContent='Pick a character from the list first.';return false}const any=[...$('#xSecs').querySelectorAll('[data-k]')].some(x=>x.checked);if(!any&&!$('#xFree').value.trim()){$('#xMsg').textContent='Tick at least one item, or add a note.';return false}return $('#fixF').reportValidity()}
-function ghOpen(title,body,label){window.open(REPO+'/issues/new?labels='+encodeURIComponent(label)+'&title='+encodeURIComponent(title)+'&body='+encodeURIComponent(body),'_blank','noopener')}
-function copyTxt(t,el){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>el.textContent='Copied. Paste it into a GitHub issue or message.').catch(()=>el.textContent='Could not copy automatically.')}
-$('#fixF').onsubmit=e=>{e.preventDefault();if(!fixOk())return;ghOpen('Correction: '+byId(fixId).name,fixText(),'correction');$('#fix').close()};
+function fixOk(){if(!fixId){$('#xMsg').textContent='Tap a character first.';return false}const any=[...$('#xSecs').querySelectorAll('[data-k]')].some(x=>x.checked);if(!any&&!$('#xFree').value.trim()){$('#xMsg').textContent='Tick at least one item, or add a note.';return false}return $('#fixF').reportValidity()}
+let FORMKEY='';fetch('contact.json').then(r=>r.ok?r.json():{}).then(j=>FORMKEY=j.web3forms_key||'').catch(()=>{});
+function sendForm(subject,body,who,mail,msgEl,btn,dlg){if(!FORMKEY){msgEl.textContent='Sending isn\'t switched on yet. Tap Copy text to keep your report.';return}btn.disabled=true;msgEl.textContent='Sending…';
+ const d={access_key:FORMKEY,subject,from_name:'Transformers Scale Chart',message:body,name:who||'Anonymous',page:location.href,botcheck:''};if(mail){d.email=mail;d.replyto=mail}
+ fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d)}).then(r=>r.json().catch(()=>({})).then(j=>{if(!r.ok||!j.success)throw new Error(j.message||r.status);msgEl.textContent='Sent. Thank you!';setTimeout(()=>dlg.close(),1400)})).catch(err=>{msgEl.textContent='Could not send right now ('+err.message+'). Tap Copy text to keep your report and try again later.'}).finally(()=>btn.disabled=false)}
+function copyTxt(t,el){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>el.textContent='Copied to your clipboard.').catch(()=>el.textContent='Could not copy automatically.')}
+$('#fixF').onsubmit=e=>{e.preventDefault();if(!fixOk())return;sendForm('Scale chart correction: '+byId(fixId).name,fixText(),$('#xWho').value.trim(),$('#xMail').value.trim(),$('#xMsg'),$('#xSend'),$('#fix'))};
 $('#xCopy').onclick=()=>{if(fixOk())copyTxt(fixText(),$('#xMsg'))};$('#xCancel').onclick=()=>$('#fix').close();
 function openNew(){$('#newF').reset();$('#nMsg').textContent='';fixList();$('#newc').showModal()}
 function newText(){const g=id=>$(id).value.trim();let t=`**Name:** ${g('#nName')}\n**Series:** ${g('#nSer')}\n**Faction:** ${g('#nFac')}\n`;if(g('#nGrp'))t+=`**Group/team:** ${g('#nGrp')}\n`;t+=`**Height:** ${g('#nH')}\n**Image:** ${g('#nImg')}\n\n**Source:** ${g('#nSrc')}\n`;if(g('#nNote'))t+=`\n**Notes:** ${g('#nNote')}\n`;if(g('#nWho'))t+=`\n**Credit as:** ${g('#nWho')}\n`;return t}
-$('#newF').onsubmit=e=>{e.preventDefault();if(!$('#newF').reportValidity())return;ghOpen('New character: '+$('#nName').value.trim(),newText(),'new character');$('#newc').close()};
+$('#newF').onsubmit=e=>{e.preventDefault();if(!$('#newF').reportValidity())return;sendForm('Scale chart new character: '+$('#nName').value.trim(),newText(),$('#nWho').value.trim(),$('#nMail').value.trim(),$('#nMsg'),$('#nSend'),$('#newc'))};
 $('#nCopy').onclick=()=>{if($('#newF').reportValidity())copyTxt(newText(),$('#nMsg'))};$('#nCancel').onclick=()=>$('#newc').close();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;e.preventDefault();b.dataset.open==='fix'?openFix(sel.length===1?sel[0]:null):openNew()});
 
@@ -471,7 +489,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if
 <footer class="about" id="about"><h3>About this site</h3>
 <p><b>Fan-made and non-commercial.</b> This scale chart is a free reference built by and for fans. Nothing here is for sale, and the site makes no money.</p>
 <p><b>Every character is properly sourced.</b> Each height and each piece of art is credited to the chart, model sheet, book, comic or artist it came from, listed under <a href="#creditbox" onclick="document.getElementById('creditbox').open=true">Sources &amp; credits</a>. Art tagged <i>placeholder</i> or <i>unofficial</i> is marked as such and will be replaced when official material turns up.</p>
-<p>Transformers and all related characters are trademarks of Hasbro and Takara Tomy. This site is not affiliated with or endorsed by Hasbro, Takara Tomy, Marvel, Sunbow or Toei. If you are an artist or rights holder and want something credited differently or removed, please <a href="https://github.com/edwein81-coder/transformers-scale-chart/issues" target="_blank" rel="noopener">open an issue on GitHub</a> and it will be handled promptly.</p>
+<p>Transformers and all related characters are trademarks of Hasbro and Takara Tomy. This site is not affiliated with or endorsed by Hasbro, Takara Tomy, Marvel, Sunbow or Toei. If you are an artist or rights holder and want something credited differently or removed, please use <a href="#" data-open="fix">Suggest a correction</a> and it will be handled promptly.</p>
 <p><b>Want to help?</b> This is an ongoing project and assistance is welcome: model sheets, scale charts, profile scans, height corrections or missing characters. Use <a href="#" data-open="fix">Suggest a correction</a> or <a href="#" data-open="new">Submit a new character</a>, include where it came from, and it will be credited.</p><p class="note">Scale is a general reference, kept as close to the source charts as possible.</p></footer>
 
 </body>
