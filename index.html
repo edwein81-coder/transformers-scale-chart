@@ -324,7 +324,7 @@ const ADV={};const advOK=c=>{const has=(v,t)=>!v||String(t||'').toLowerCase().in
   if(ADV.art==='official'&&c.art)return false; if(ADV.art==='fan'&&!c.art)return false; if(ADV.art==='marvel'&&!c.mimg&&c.studio!=='Marvel Comics')return false;
   return true};
 const advCount=()=>Object.values(ADV).filter(Boolean).length;
-const advLabel=()=>{const n=advCount();$('#advbtn').textContent=n?`More filters (${n})`:'Advanced'};
+const advLabel=()=>{const n=advCount();$('#advbtn').textContent=n?`More filters (${n})`:'More filters'};
 document.addEventListener('DOMContentLoaded',()=>{});
 let cache=null;const all=()=>{if(cache)return cache;const l=raw(),f=factors(l);return cache=l.map(c=>{const k=serKey(c),x=f[k]||1;return {...c,sk:k,m:c.m0*x,scaled:x!==1}})};
 const dirty=()=>{cache=null};
