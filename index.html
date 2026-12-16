@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><meta http-equiv="Cache-Control" content="no-cache">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Free fan-made Transformers scale chart: compare robot-mode heights side by side or overlapped. G1, Japanese series, Marvel, Beast Wars, films and more, with every source credited.">
@@ -445,10 +445,10 @@ function alertMsg(){const n=$('#aMsg');n.textContent='Added for now, but this br
 $('#aCancel').onclick=()=>$('#add').close();
 
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawStage,80)});
-fetch('credits.json').then(r=>r.json()).then(C=>{$('#creditlist').innerHTML='<p class="note">Everyone whose charts, sheets or art went into this chart. Transformers is owned by Hasbro and Takara Tomy; this is a fan reference.</p>'+C.map(g=>'<h4 style="margin:.8em 0 .3em">'+esc(g.kind)+'</h4><ul style="margin:0;padding-left:1.2em">'+g.items.map(i=>'<li>'+(i.url?'<a href="'+esc(i.url)+'" target="_blank" rel="noopener">'+esc(i.what)+'</a>':esc(i.what))+' — <b>'+esc(i.who)+'</b>'+(i.note?' <small>('+esc(i.note)+')</small>':'')+'</li>').join('')+'</ul>').join('')}).catch(()=>{});
-fetch('refs.json').then(r=>r.json()).then(r=>{REFS=r;REFBY={};r.forEach(s=>s.items.forEach(it=>{if(it.id)(REFBY[it.id]=REFBY[it.id]||[]).push({src:s.source,val:it.val,m:it.m})}));drawRefs();drawCards()}).catch(()=>{});
+fetch('credits.json',{cache:'no-cache'}).then(r=>r.json()).then(C=>{$('#creditlist').innerHTML='<p class="note">Everyone whose charts, sheets or art went into this chart. Transformers is owned by Hasbro and Takara Tomy; this is a fan reference.</p>'+C.map(g=>'<h4 style="margin:.8em 0 .3em">'+esc(g.kind)+'</h4><ul style="margin:0;padding-left:1.2em">'+g.items.map(i=>'<li>'+(i.url?'<a href="'+esc(i.url)+'" target="_blank" rel="noopener">'+esc(i.what)+'</a>':esc(i.what))+' — <b>'+esc(i.who)+'</b>'+(i.note?' <small>('+esc(i.note)+')</small>':'')+'</li>').join('')+'</ul>').join('')}).catch(()=>{});
+fetch('refs.json',{cache:'no-cache'}).then(r=>r.json()).then(r=>{REFS=r;REFBY={};r.forEach(s=>s.items.forEach(it=>{if(it.id)(REFBY[it.id]=REFBY[it.id]||[]).push({src:s.source,val:it.val,m:it.m})}));drawRefs();drawCards()}).catch(()=>{});
 window.PK={};const IMG0=f=>PK[f]||(f&&f.startsWith('data:')?f:(window.PACKED?'':f)),IMG=c=>(typeof mvs!=='undefined'&&mvs==='marvel'&&c.mimg)?IMG0(c.mimg):IMG0(c.img);fetch('packs.json').then(r=>r.ok?r.json():[]).then(L=>{window.PACKED=L.length>0;L.forEach(f=>fetch(f).then(r=>r.json()).then(p=>{Object.assign(PK,p);try{drawCards();drawStage()}catch(e){}}))}).catch(()=>{});
-fetch('data.json').then(r=>r.json()).then(d=>{BASE=d;dirty();sel=sel.filter(id=>all().some(c=>c.id===id));render()}).catch(()=>{$('#cards').innerHTML='<p class="note">Could not load the roster. Try reloading the page.</p>'});
+fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{BASE=d;dirty();sel=sel.filter(id=>all().some(c=>c.id===id));render()}).catch(()=>{$('#cards').innerHTML='<p class="note">Could not load the roster. Try reloading the page.</p>'});
 render();
 
 const REPO='https://github.com/edwein81-coder/transformers-scale-chart';
