@@ -188,6 +188,13 @@ body::before{background:linear-gradient(160deg,#eef0f3,#d3d8de 45%,#e9ecef 70%,#
 .in2{display:grid;gap:12px}
 .scale summary small{font-size:13px}
 @media(max-width:600px){.filters{grid-template-columns:1fr 1fr}.scale summary small{display:none}}
+.sform{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sform label{display:grid;gap:3px;font-size:13px;color:var(--mut)}
+.sform select{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:15px;background:var(--bg);color:var(--ink);width:100%;min-width:0}
+.sform .sbtn{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.sact{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.mrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+@media(max-width:600px){.sform{grid-template-columns:1fr}}
 </style>
 <section class="roster">
   <div class="rhead"><h2 class="disp">Roster</h2></div>
@@ -371,26 +378,35 @@ function drawCards(){
   const oi=g=>{const i=ORDER.indexOf(g);return i<0?999:i},sm=$('#sort').value,nm=(a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base'});list.sort(sm==='az'?nm:sm==='za'?(a,b)=>nm(b,a):sm==='tall'?(a,b)=>b.m-a.m:sm==='short'?(a,b)=>a.m-b.m:(a,b)=>oi(a.group)-oi(b.group));const pin=list.filter(c=>sel.includes(c.id)).sort((a,b)=>sel.indexOf(a.id)-sel.indexOf(b.id));list=pin.concat(list.filter(c=>!sel.includes(c.id)));
   $('#cards').innerHTML=list.length?list.map(c=>`<button class="card" style="--c:${FAC[c.faction]}" aria-pressed="${sel.includes(c.id)}" data-id="${c.id}"><span class="ck">✓</span>${c.guess?'<span class="q" title="Best-guess name">?</span>':''}<span class="th"><img src="${IMG(c)}" alt="" loading="lazy"></span><span class="nm">${esc(c.name)}</span>${c.sub?`<span class="sb">${esc(c.sub)}</span>`:''}<span class="ht">${c.scaled?'↕ ':''}${c.est?'≈ ':''}${fmt(c.m)}</span>${c.est?'<span class="uc">Unconfirmed · best guess</span>':''}${c.art==='fan'?'<span class="uc fa">Unofficial art · placeholder</span>':''}${c.artby&&!(mvs==='marvel'&&c.mimg)?`<span class="uc by">Colour model: ${esc(c.artby)}</span>`:''}${c.art==='chart'?'<span class="uc fa">Scale-chart art · placeholder</span>':''}${c.art==='comic'?'<span class="uc fa">Marvel comics art · placeholder</span>':''}${c.mimg&&mvs==='marvel'?'<span class="uc">Marvel art</span>':''}${REFBY[c.id]?`<span class="rf">Ref ${esc(REFBY[c.id][0].val)}${REFBY[c.id].length>1?' +'+(REFBY[c.id].length-1):''}</span>`:''}<span class="tg">${esc(c.sk)}</span></button>`).join(''):'<p class="note">No robots match that search.</p>';
 }
+let SCU={base:'',sec:''};
 function drawScale(){
   const L=all(),sers=[...new Set(L.map(c=>c.sk))],on=sers.filter(k=>scl[k]&&scl[k].on);
   $('#scaleSum').textContent=on.length?`· ${on.length} matched`:'· each series uses its own chart scale';
-  const opt=(list,v)=>list.map(c=>`<option value="${esc(c.id)}"${c.id===v?' selected':''}>${esc(c.name)} (${fmt(c.m0)})</option>`).join('');
-  let h=`<p class="note" style="margin:0">Every series starts at the scale its own charts use. Turn on <b>Match</b> for a series, pick one of its characters and a character from another series to set 1:1, and the whole series rescales by that ratio. Heights shown with ↕ are rescaled.</p>`;
-  if(sers.length<2)h+=`<p class="note" style="margin:0">Only one series (${esc(sers[0]||'G1')}) is loaded. Once you add another, its matching controls appear here.</p>`;
-  sers.forEach(k=>{const s=scl[k]||{},mine=L.filter(c=>c.sk===k).sort((a,b)=>a.name.localeCompare(b.name)),others=L.filter(c=>c.sk!==k).sort((a,b)=>a.sk.localeCompare(b.sk)||a.name.localeCompare(b.name));
-    const x=L.find(c=>c.sk===k);const fx=x?x.m/x.m0:1;
-    h+=`<div class="srow" data-k="${esc(k)}"><h4>${esc(k)} <span class="fx">${mine.length} characters · ${fx===1?'native scale':'×'+fx.toFixed(3)}</span>
-      <label class="sw"><input type="checkbox" data-on${s.on?' checked':''}${others.length?'':' disabled'}>Match to another series</label></h4>`;
-    if(s.on&&others.length)h+=`<div class="pick"><select data-a aria-label="Character in ${esc(k)}">${opt(mine,s.anchor)}</select><span>= 1:1 with</span><select data-r aria-label="Reference character">${others.map(c=>`<option value="${esc(c.id)}"${c.id===s.ref?' selected':''}>${esc(c.name)} — ${esc(c.sk)} (${fmt(c.m)})</option>`).join('')}</select></div>`;
-    h+='</div>'});
+  if(!sers.includes(SCU.base))SCU.base=sers.find(k=>/Sunbow/.test(k))||sers[0];
+  const oth=sers.filter(k=>k!==SCU.base);if(!oth.includes(SCU.sec))SCU.sec=oth[0]||'';
+  const so=(list,v)=>list.map(k=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(k)}</option>`).join('');
+  const co=(list,v)=>list.map(c=>`<option value="${esc(c.id)}"${c.id===v?' selected':''}>${esc(c.name)} (${fmt(c.m0)})</option>`).join('');
+  const byName=(a,b)=>a.name.localeCompare(b.name);
+  const bl=L.filter(c=>c.sk===SCU.base).sort(byName),sl=L.filter(c=>c.sk===SCU.sec).sort(byName);
+  const cur=scl[SCU.sec]||{};
+  const anc=sl.some(c=>c.id===cur.anchor)?cur.anchor:((sl.find(c=>/optimus|prime/i.test(c.name))||sl[0]||{}).id);
+  const ref=bl.some(c=>c.id===cur.ref)?cur.ref:((bl.find(c=>c.id==='optimus')||bl.find(c=>/optimus|prime/i.test(c.name))||bl[0]||{}).id);
+  let h=`<p class="note" style="margin:0">Each series starts at its own chart scale. To compare two series, pick the default series, then the second series, and choose one character from each that should stand the same height. The second series is resized to match. Heights shown with ↕ are resized.</p>`;
+  if(sers.length<2){$('#scaleIn').innerHTML=h;return}
+  h+=`<div class="sform"><label>Default series<select id="scB">${so(sers,SCU.base)}</select></label>
+   <label>Second series<select id="scS">${so(oth,SCU.sec)}</select></label>
+   <label>Character in ${esc(SCU.sec)}<select id="scA">${co(sl,anc)}</select></label>
+   <label>Same height as (${esc(SCU.base)})<select id="scR">${co(bl,ref)}</select></label>
+   <div class="sbtn"><button type="button" class="mini" id="scGo">${cur.on?'Update match':'Match these'}</button>${cur.on?'<button type="button" class="mini" id="scOff">Undo for this series</button>':''}</div></div>`;
+  if(on.length)h+=`<div class="sact"><b>Active matches</b>`+on.map(k=>{const s=scl[k],A=L.find(c=>c.id===s.anchor),R=L.find(c=>c.id===s.ref),x=L.find(c=>c.sk===k);return `<div class="mrow"><span><b>${esc(k)}</b> ×${(x?x.m/x.m0:1).toFixed(2)}<br><small>${esc(A?A.name:'?')} = ${esc(R?R.name:'?')} (${esc(R?R.sk:'')})</small></span><button type="button" class="mini" data-off="${esc(k)}">Remove</button></div>`}).join('')+`<button type="button" class="mini" id="scAll">Reset all to native scale</button></div>`;
   $('#scaleIn').innerHTML=h;
 }
-$('#scaleIn').onchange=e=>{const row=e.target.closest('.srow');if(!row)return;const k=row.dataset.k,s=scl[k]||(scl[k]={});
-  if(e.target.matches('[data-on]')){s.on=e.target.checked;if(s.on){const L=all();const mine=L.filter(c=>c.sk===k),others=L.filter(c=>c.sk!==k);
-    if(!s.anchor||!mine.some(c=>c.id===s.anchor))s.anchor=(mine.find(c=>/optimus|prime/i.test(c.name))||mine[0]).id;
-    if(!s.ref||!others.some(c=>c.id===s.ref))s.ref=(others.find(c=>c.id==='optimus')||others[0]).id}}
-  if(e.target.matches('[data-a]'))s.anchor=e.target.value;if(e.target.matches('[data-r]'))s.ref=e.target.value;
-  dirty();render()};
+$('#scaleIn').onchange=e=>{if(e.target.id==='scB'){SCU.base=e.target.value;SCU.sec='';drawScale()}else if(e.target.id==='scS'){SCU.sec=e.target.value;drawScale()}};
+$('#scaleIn').onclick=e=>{const t=e.target;
+  if(t.id==='scGo'){const s=scl[SCU.sec]||(scl[SCU.sec]={});s.on=true;s.anchor=$('#scA').value;s.ref=$('#scR').value;dirty();render()}
+  else if(t.id==='scOff'){if(scl[SCU.sec])scl[SCU.sec].on=false;dirty();render()}
+  else if(t.dataset.off){scl[t.dataset.off].on=false;dirty();render()}
+  else if(t.id==='scAll'){Object.values(scl).forEach(s=>s.on=false);dirty();render()}};
 function drawRefs(){const q=($('#rq').value||'').trim().toLowerCase();let h='',fam=null;
   REFS.forEach(s=>{const its=s.items.filter(it=>!q||it.name.toLowerCase().includes(q)||s.source.toLowerCase().includes(q));if(!its.length)return;
     if(s.family!==fam){fam=s.family;h+=`<h4>${esc(fam||'Other')}</h4>`}
