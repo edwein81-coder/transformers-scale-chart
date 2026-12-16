@@ -1,10 +1,4 @@
-<!DOCTYP
-const GBASE=g=>{let b=(g||'').replace(/\s*\(.*?\)\s*$/,'').trim();if(b==='Cybertrons')b='Autobots';if(b==='Destrons')b='Decepticons';return b};
-const GPAR={Aerialbots:'Autobots',Dinobots:'Autobots','Female Autobots':'Autobots',Protectobots:'Autobots',Technobots:'Autobots',Throttlebots:'Autobots',Battlechargers:'Decepticons',Combaticons:'Decepticons',Coneheads:'Decepticons',Constructicons:'Decepticons',Insecticons:'Decepticons',Stunticons:'Decepticons',Terrorcons:'Decepticons','Triple Changers':'Decepticons'};
-const GRPS=c=>{const b=GBASE(c.group),r=[b];if(GPAR[b])r.push(GPAR[b]);if(b==='Predacons'&&!/\(/.test(c.group||''))r.push('Decepticons');return r};
-const GTOP=['Autobots','Decepticons','Maximals','Predacons','Vehicons'];
-const GLIST=L=>{const set=new Set(L.flatMap(GRPS));return [...GTOP.filter(g=>set.has(g)),...[...set].filter(g=>!GTOP.includes(g)).sort((a,b)=>a.localeCompare(b))]};
-E html>
+<!DOCTYPE html>
 <html lang="en">
 <head><meta http-equiv="Cache-Control" content="no-cache">
 <meta charset="utf-8">
