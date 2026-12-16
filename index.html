@@ -51,6 +51,12 @@ body::before{background:linear-gradient(160deg,#eef0f3,#d3d8de 45%,#e9ecef 70%,#
 .chip .cn{display:flex;flex-direction:column;min-width:0;line-height:1.2}.chip small.cs{display:block;white-space:nowrap;max-width:13em;overflow:hidden;text-overflow:ellipsis;opacity:.7;font-size:.78em}.chip .chh{white-space:nowrap}
 .about{max-width:900px;margin:28px auto 40px;padding:16px 18px;border-top:3px solid var(--gold);background:var(--card);border-radius:12px;font-size:.92em;line-height:1.5}.about h3{margin:0 0 6px}.about p{margin:.5em 0}
 .intro{max-width:1100px;margin:14px auto 4px;padding:12px 16px;background:var(--card);border-left:4px solid var(--gold);border-radius:10px;line-height:1.45}.intro h2{margin:0 0 4px;font-size:1.15em}.intro p{margin:.35em 0}.intro .help{font-size:.92em}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}.filters label{display:grid;gap:3px;font-size:13px;color:var(--mut);flex:1 1 150px}.filters select{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:15px;background:var(--card);color:var(--ink)}
+.dlg textarea{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px;background:var(--bg);color:var(--ink);font:inherit}
+#fix [hidden],#newc [hidden]{display:none!important}
+.xcard{display:flex;gap:12px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}.xcard img{width:96px;height:120px;object-fit:contain}.xcard small{display:block;color:var(--mut)}
+.lbl{margin:6px 0 2px;font-weight:600}.xsec{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}.xsec .in{display:grid;gap:6px;margin-top:6px}.xsec .in[hidden]{display:none}
+.about .acts,.intro .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 </style>
 </head>
 <body>
@@ -74,7 +80,7 @@ body::before{background:linear-gradient(160deg,#eef0f3,#d3d8de 45%,#e9ecef 70%,#
 </header>
 <section class="intro"><h2>A free Transformers size reference</h2>
 <p>The <b>Transformers Scale Chart</b> lines up characters by their robot-mode height, side by side or overlapped, so you can see how they compare. It's a free fan resource for collectors, customizers, artists and anyone curious. G1 cartoon scale is the base, with the Japanese series, Marvel comics, Beast Wars, the films and more alongside it. Every height and image is sourced; see Sources &amp; credits.</p>
-<p class="help"><b>Help is welcome.</b> Have an official model sheet, scale chart or reference? Spotted a wrong height or a missing character? <a href="https://github.com/edwein81-coder/transformers-scale-chart/issues" target="_blank" rel="noopener">Share it on GitHub</a>. Please include the source.</p></section>
+<p class="help"><b>Help is welcome.</b> Have an official model sheet, scale chart or reference? Spotted a wrong height or a missing character? Use the forms below. Please include the source.</p><div class="acts"><button class="mini" data-open="fix">Suggest a correction</button><button class="mini" data-open="new">Submit a new character</button></div></section>
 
 
 <style>
@@ -103,7 +109,7 @@ body::before{background:linear-gradient(160deg,#eef0f3,#d3d8de 45%,#e9ecef 70%,#
 <section class="stagewrap">
   <div class="stage" id="stage" aria-live="polite"><div class="grid" id="grid"></div><div class="floor" id="floor"></div><div id="figs"></div></div>
   <div class="spread" id="spreadRow"><label for="spread">Spread</label><input id="spread" type="range" min="0" max="100" value="35"><span>Shortest robots stand in front.</span></div>
-  <p class="note">Robot modes at cartoon scale, measured off the G1 character size charts. Two unnamed robots and the Season 4 characters are line art for now. Trypticon is shown in his dinosaur (robot) mode. Art tagged <b>Unofficial art · placeholder</b> is fan-made and will be swapped when an official model or colors turn up. Every character is tagged with its series and studio; Japanese series (Headmasters, Masterforce, Victory) are sized off the Japanese scale charts so Fortress and Ginrai stand about as tall as G1 Optimus; official numbers like Ginrai 10 m are kept in Published height references. Heights marked ≈ and tagged <b>Unconfirmed · best guess</b> have no scale reference yet; everything else is measured off a size chart. Names marked <b>?</b> are best guesses, so tap ✎ to rename a robot or fix its height.</p>
+  <p class="note">Robot modes at cartoon scale, measured off the G1 character size charts. Two unnamed robots and the Season 4 characters are line art for now. Trypticon is shown in his dinosaur (robot) mode. Art tagged <b>Unofficial art · placeholder</b> is fan-made and will be swapped when an official model or colors turn up. Every character is tagged with its series and studio; Japanese series (Headmasters, Masterforce, Victory) are sized off the Japanese scale charts so Fortress and Ginrai stand about as tall as G1 Optimus; official numbers like Ginrai 10 m are kept in Published height references. Heights marked ≈ and tagged <b>Unconfirmed · best guess</b> have no scale reference yet; everything else is measured off a size chart. Names marked <b>?</b> are best guesses, so if you know better, use Suggest a correction.</p>
 </section>
 
 <style>
@@ -184,12 +190,10 @@ body::before{background:linear-gradient(160deg,#eef0f3,#d3d8de 45%,#e9ecef 70%,#
   </div>
   <div class="srcrow" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0"><label for="src" style="font-size:.9em">Japanese heights (Toei / Battlestars):</label><select class="search" id="src" style="flex:0 0 auto;max-width:260px"><option value="sunbow">Matched to Sunbow scale</option><option value="toei">As drawn on Japanese charts</option></select></div><div class="srcrow" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0"><label for="mvs" style="font-size:.9em">G1 heights:</label><select class="search" id="mvs" style="flex:0 0 auto;max-width:260px"><option value="sunbow">Cartoon (Sunbow)</option><option value="marvel">Marvel comics</option></select></div>
   <details class="scale" id="scalebox"><summary>Series scale <small id="scaleSum"></small></summary><div class="in" id="scaleIn"></div></details>
-  <div class="pills" id="spills" aria-label="Series"></div>
-  <div class="pills" id="pills"></div>
-  <div class="pills" id="tpills" style="margin-top:4px"></div>
+  <div class="filters"><label>Series<select id="fSer"></select></label><label>Group<select id="fGrp"></select></label><label id="fTmL">Team<select id="fTm"></select></label></div>
   <div class="cards" id="cards"><p class="note">Loading the roster…</p></div>
   <details class="refs" id="creditbox"><summary>Sources &amp; credits</summary><div class="in" id="creditlist"><p class="note">Loading…</p></div></details>
-  <details class="refs" id="refbox"><summary>Published height references</summary><div class="in"><p class="note">Heights quoted in scale charts, bios, manga and guides, kept here so the line-up can be checked or corrected later. Entries linked to a robot show up on its card and in its ✎ edit box, where you can apply one. Your current heights are unchanged.</p><input class="search" id="rq" type="search" placeholder="Search references" aria-label="Search references" style="max-width:100%"><div id="reflist"></div></div></details>
+  <details class="refs" id="refbox"><summary>Published height references</summary><div class="in"><p class="note">Heights quoted in scale charts, bios, manga and guides, kept here so the line-up can be checked or corrected later. Entries linked to a robot show up on its card. Your current heights are unchanged.</p><input class="search" id="rq" type="search" placeholder="Search references" aria-label="Search references" style="max-width:100%"><div id="reflist"></div></div></details>
 </section>
 
 <style>
@@ -204,6 +208,35 @@ dialog::backdrop{background:#0008}
 .dlg .chk input{min-height:0;width:20px;height:20px}
 #prev{max-height:140px;max-width:100%;justify-self:center;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/16px 16px;border-radius:8px}
 </style>
+<dialog id="fix"><form class="dlg" id="fixF" method="dialog">
+  <h3>Suggest a correction</h3>
+  <p class="note" style="margin:0">One character at a time. Pick the character, tick what needs fixing, and include a source for any change.</p>
+  <label>Character<input id="xPick" list="xList" placeholder="Start typing a name" autocomplete="off" required></label><datalist id="xList"></datalist>
+  <div id="xCard" class="xcard" hidden></div>
+  <div id="xBody" hidden>
+   <p class="lbl">What needs correcting?</p>
+   <div id="xSecs"></div>
+   <label>Anything else (optional)<textarea id="xFree" rows="3" placeholder="Other notes"></textarea></label>
+   <label>Your name or handle for the credits (optional)<input id="xWho"></label>
+  </div>
+  <p class="note" id="xMsg" style="margin:0"></p>
+  <div class="row"><button type="button" class="mini" id="xCancel">Cancel</button><button type="button" class="mini" id="xCopy">Copy text</button><button class="mini pri" id="xSend">Send via GitHub</button></div>
+</form></dialog>
+<dialog id="newc"><form class="dlg" id="newF" method="dialog">
+  <h3>Submit a new character</h3>
+  <p class="note" style="margin:0">One character per submission. A source is required.</p>
+  <label>Character name<input id="nName" required></label>
+  <label>Series<input id="nSer" list="serList2" placeholder="e.g. G1 (Sunbow), Marvel G1, Headmasters" required></label><datalist id="serList2"></datalist>
+  <label>Faction<select id="nFac"><option>Autobot</option><option>Decepticon</option><option>Maximal</option><option>Predacon</option><option>Human / Nebulan</option><option>Neutral / other</option></select></label>
+  <label>Group or team (optional)<input id="nGrp" placeholder="e.g. Targetmasters, Seacons"></label>
+  <label>Height and how it was measured<input id="nH" placeholder="e.g. about 6 m, measured off the Season 2 size chart" required></label>
+  <label>Robot-mode image link<input id="nImg" type="url" placeholder="https://… (model sheet, profile scan, cel)" required></label>
+  <label>Source for the image and height<textarea id="nSrc" rows="2" placeholder="Book, episode, chart, website or artist" required></textarea></label>
+  <label>Notes (optional)<textarea id="nNote" rows="2"></textarea></label>
+  <label>Your name or handle for the credits (optional)<input id="nWho"></label>
+  <p class="note" id="nMsg" style="margin:0"></p>
+  <div class="row"><button type="button" class="mini" id="nCancel">Cancel</button><button type="button" class="mini" id="nCopy">Copy text</button><button class="mini pri">Send via GitHub</button></div>
+</form></dialog>
 <dialog id="edit"><form class="dlg" id="editF" method="dialog">
   <h3 id="eTitle">Edit robot</h3>
   <label>Name<input id="eName" required></label>
@@ -229,6 +262,7 @@ dialog::backdrop{background:#0008}
 <script>
 {
 const $=s=>document.querySelector(s);
+const ADMIN=(()=>{try{const q=new URLSearchParams(location.search).get('owner');if(q==='maxg1')localStorage.setItem('tfscale.owner','1');if(q==='off')localStorage.removeItem('tfscale.owner');return localStorage.getItem('tfscale.owner')==='1'}catch(e){return false}})();
 const FAC={autobot:'#d62a2a',decepticon:'#7b3fc4',human:'#2f8f5b',neutral:'#b8860b',unknown:'#6b7280',custom:'#e07b00'};
 const ORDER=['Autobots (Season 1)','Humans','Decepticons','Dinobots','Autobots (Season 2)','Female Autobots','Aerialbots','Protectobots','Constructicons','Insecticons','Stunticons','Combaticons','Coneheads','Triple Changers','Autobots (Movie)','Decepticons (Movie)','Junkions','Autobots (Season 3)','Decepticons (Season 3)','Technobots','Throttlebots','Predacons','Terrorcons','Battlechargers','Autobots (Season 4)','Decepticons (Season 4)','Quintessons','Giants','Commercials (Sunbow)','Episode robots','Toy designs (1987)','Prototypes (1984)','Headmaster partners','Others','Autobots (Headmasters)','Decepticons (Headmasters)','Headmaster Teens','Planet Master','Beastformers (Headmasters)','Autobots (Masterforce)','Decepticons (Masterforce)','Autobots (Victory)','Decepticons (Victory)','Autobots (Battlestars)','Decepticons (Battlestars)','Maximals (Beast Wars)','Predacons (Beast Wars)','Cybertrons (Beast Wars II)','Destrons (Beast Wars II)','Cybertrons (Beast Wars Neo)','Destrons (Beast Wars Neo)','Blendtrons (Beast Wars Neo)','Autobots (Armada)','Decepticons (Armada)','Autobots (Energon)','Decepticons (Energon)','Autobots (RID 2001)','Predacons (RID 2001)','Decepticons (RID 2001)','Maximals (Beast Machines)','Vehicons (Beast Machines)','Autobots (Animated)','Decepticons (Animated)','Autobots (Prime)','Decepticons (Prime)','Autobots (RID 2015)','Decepticons (RID 2015)','Autobots (Go!)','Decepticons (Go!)','Autobots (2007 film)','Decepticons (2007 film)','Autobots (ROTF)','Decepticons (ROTF)','Autobots (DOTM)','Decepticons (DOTM)','Autobots (AOE)','Decepticons (AOE)','Others (AOE)','Autobots (TLK)','Decepticons (TLK)','Others (TLK)','Autobots (Bumblebee film)','Decepticons (Bumblebee film)','Autobots (Marvel only)','Decepticons (Marvel only)','Autobots (Devastation)','Decepticons (Devastation)','Autobots (Zone)','Decepticons (Zone)','Unidentified','Fan designs','My additions'];
 const store={get(k,d){try{const v=localStorage.getItem('tfscale.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('tfscale.'+k,JSON.stringify(v));return true}catch(e){return false}}};
@@ -297,17 +331,18 @@ function drawTray(){
   const list=sel.map(byId).filter(Boolean);
   const sorted=mode==='over'?list.slice().sort((a,b)=>b.m-a.m):list;
   const SHORT=t=>{let x=t.split(' · ')[0].replace(/\s*\(.*?\)/g,'').trim();return x.length>26?x.slice(0,25).trim()+'…':x};
-  $('#tray').innerHTML=sorted.map((c,i)=>`<span class="chip" style="--c:${FAC[c.faction]}">${mode==='side'?`<span class="n">${i+1}</span>`:''}<span class="cn"><b>${esc(c.name)}${c.guess?' ?':''}</b>${c.sub?`<small class="cs" title="${esc(c.sub)}">${esc(SHORT(c.sub))}</small>`:''}</span><small class="chh"${c.est?' title="Unconfirmed height, best guess"':''}>${c.scaled?'↕ ':''}${c.est?'≈ ':''}${fmt(c.m)}</small>${mode==='side'?`<button data-mv="-1" data-id="${c.id}" aria-label="Move ${esc(c.name)} left">◀</button><button data-mv="1" data-id="${c.id}" aria-label="Move ${esc(c.name)} right">▶</button>`:''}<button data-ed="${c.id}" aria-label="Edit ${esc(c.name)}">✎</button><button data-rm="${c.id}" aria-label="Remove ${esc(c.name)}">✕</button></span>`).join('')+
-  `${list.length>1&&mode==='side'?'<button class="mini" id="sortH">Sort by height</button>':''}${list.length?'<button class="mini" id="clr">Clear</button>':''}<button class="mini pri" id="addBtn">+ Add your own</button>`;
+  $('#tray').innerHTML=sorted.map((c,i)=>`<span class="chip" style="--c:${FAC[c.faction]}">${mode==='side'?`<span class="n">${i+1}</span>`:''}<span class="cn"><b>${esc(c.name)}${c.guess?' ?':''}</b>${c.sub?`<small class="cs" title="${esc(c.sub)}">${esc(SHORT(c.sub))}</small>`:''}</span><small class="chh"${c.est?' title="Unconfirmed height, best guess"':''}>${c.scaled?'↕ ':''}${c.est?'≈ ':''}${fmt(c.m)}</small>${mode==='side'?`<button data-mv="-1" data-id="${c.id}" aria-label="Move ${esc(c.name)} left">◀</button><button data-mv="1" data-id="${c.id}" aria-label="Move ${esc(c.name)} right">▶</button>`:''}${ADMIN?`<button data-ed="${c.id}" aria-label="Edit ${esc(c.name)}">✎</button>`:''}<button data-rm="${c.id}" aria-label="Remove ${esc(c.name)}">✕</button></span>`).join('')+
+  `${list.length>1&&mode==='side'?'<button class="mini" id="sortH">Sort by height</button>':''}${list.length?'<button class="mini" id="clr">Clear</button>':''}${ADMIN?'<button class="mini pri" id="addBtn">+ Add your own</button>':''}<button class="mini" id="fixBtn">Suggest a correction</button><button class="mini" id="newBtn">Submit a new character</button>`;
 }
 function drawPills(){
   const L=all().filter(c=>ser==='All'||c.sk===ser),extra=[...new Set(L.map(c=>c.group))].filter(g=>!ORDER.includes(g));
   const groups=['All',...ORDER.filter(g=>L.some(c=>c.group===g)),...extra];if(!groups.includes(grp))grp='All';
   const sers=[...new Set(all().map(c=>c.sk))];
-  $('#spills').innerHTML=['All',...sers].map(g=>`<button aria-pressed="${g===ser}" data-s="${esc(g)}">${g==='All'?'All series':esc(g)}</button>`).join('');
-  $('#pills').innerHTML=groups.map(g=>`<button aria-pressed="${g===grp}" data-g="${esc(g)}">${esc(g)}</button>`).join('');
+  const op=(v,l,cur)=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`;
+  $('#fSer').innerHTML=['All',...sers].map(g=>op(g,g==='All'?'All series':g,ser)).join('');
+  $('#fGrp').innerHTML=groups.map(g=>op(g,g==='All'?'All groups':g,grp)).join('');
   const TL=L.filter(c=>grp==='All'||c.group===grp),teams=[...new Set(TL.flatMap(c=>c.teams||[]))].sort();if(!teams.includes(tm))tm='All';
-  $('#tpills').innerHTML=teams.length?['All',...teams].map(g=>`<button aria-pressed="${g===tm}" data-t="${esc(g)}">${g==='All'?'All teams':esc(g)}</button>`).join(''):'';
+  $('#fTm').innerHTML=['All',...teams].map(g=>op(g,g==='All'?'All teams':g,tm)).join('');$('#fTmL').hidden=!teams.length;
 }
 function drawCards(){
   const q=$('#q').value.trim().toLowerCase();
@@ -357,9 +392,9 @@ $('#advbtn').onclick=()=>{const a=$('#adv'),open=a.hidden;a.hidden=!open;a.style
 $('#adv').oninput=e=>{const f=e.target.dataset.f;if(!f)return;ADV[f]=e.target.value.trim().toLowerCase();advLabel();drawCards()};
 $('#advclr').onclick=()=>{for(const k in ADV)delete ADV[k];document.querySelectorAll('#adv [data-f]').forEach(el=>el.value='');advLabel();drawCards()};$('#sort').value=store.get('sort','group');$('#src').value=src;$('#mvs').value=mvs;$('#mvs').onchange=()=>{mvs=$('#mvs').value;store.set('mvs',mvs);dirty();drawCards();drawStage()};$('#src').onchange=()=>{src=$('#src').value;store.set('src',src);dirty();drawCards();drawStage()};
 $('#sort').onchange=()=>{store.set('sort',$('#sort').value);drawCards()};
-$('#spills').onclick=e=>{const b=e.target.closest('[data-s]');if(b){ser=b.dataset.s;drawPills();drawCards()}};
-$('#tpills').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tm=b.dataset.t;drawPills();drawCards()}};
-$('#pills').onclick=e=>{const b=e.target.closest('[data-g]');if(b){grp=b.dataset.g;drawPills();drawCards()}};
+$('#fSer').onchange=e=>{ser=e.target.value;drawPills();drawCards()};
+$('#fGrp').onchange=e=>{grp=e.target.value;drawPills();drawCards()};
+$('#fTm').onchange=e=>{tm=e.target.value;drawPills();drawCards()};
 $('#cards').onclick=e=>{const b=e.target.closest('.card');if(!b)return;const id=b.dataset.id;sel=sel.includes(id)?sel.filter(x=>x!==id):[...sel,id];render()};
 $('#tray').onclick=e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.rm){sel=sel.filter(x=>x!==t.dataset.rm);render()}
@@ -367,7 +402,9 @@ $('#tray').onclick=e=>{const t=e.target.closest('button');if(!t)return;
   else if(t.dataset.ed)openEdit(t.dataset.ed);
   else if(t.id==='clr'){sel=[];render()}
   else if(t.id==='sortH'){sel=sel.slice().sort((a,b)=>byId(b).m-byId(a).m);render()}
-  else if(t.id==='addBtn')openAdd()};
+  else if(t.id==='addBtn')openAdd();
+  else if(t.id==='fixBtn')openFix(sel.length===1?sel[0]:null);
+  else if(t.id==='newBtn')openNew()};
 
 let editing=null;
 function openEdit(id){const c=byId(id);editing=id;$('#eTitle').textContent='Edit '+c.name;$('#eName').value=c.name;$('#eM').value=c.m0;$('#eDel').hidden=!id.startsWith('my-');const rs=REFBY[id]||[];$('#eRefs').innerHTML=rs.length?'<b>Published heights</b>'+rs.map(r=>`<div><span>${esc(r.val)} <small style="color:var(--mut)">· ${esc(r.src)}</small></span>${r.m?`<button type="button" class="mini" data-use="${r.m}">Use ${fmt(r.m)}</button>`:''}</div>`).join(''):'';$('#edit').showModal()}
@@ -404,12 +441,38 @@ fetch('refs.json').then(r=>r.json()).then(r=>{REFS=r;REFBY={};r.forEach(s=>s.ite
 window.PK={};const IMG0=f=>PK[f]||(f&&f.startsWith('data:')?f:(window.PACKED?'':f)),IMG=c=>(typeof mvs!=='undefined'&&mvs==='marvel'&&c.mimg)?IMG0(c.mimg):IMG0(c.img);fetch('packs.json').then(r=>r.ok?r.json():[]).then(L=>{window.PACKED=L.length>0;L.forEach(f=>fetch(f).then(r=>r.json()).then(p=>{Object.assign(PK,p);try{drawCards();drawStage()}catch(e){}}))}).catch(()=>{});
 fetch('data.json').then(r=>r.json()).then(d=>{BASE=d;dirty();sel=sel.filter(id=>all().some(c=>c.id===id));render()}).catch(()=>{$('#cards').innerHTML='<p class="note">Could not load the roster. Try reloading the page.</p>'});
 render();
+
+const REPO='https://github.com/edwein81-coder/transformers-scale-chart';
+const SECS=[['name','Name is wrong or misspelled'],['height','Height is wrong'],['wrongimg','Image shows the wrong character'],['betterimg','Better or official image available'],['series','Series, studio, group or team is wrong'],['faction','Faction is wrong'],['credit','Source or credit is wrong or missing'],['missingmode','A mode or version is missing']];
+let fixId=null;
+function fixList(){const L=all();$('#xList').innerHTML=L.map(c=>`<option value="${esc(c.name)} — ${esc(c.sk||'')} · ${esc(c.group||'')}">`).join('');$('#serList2').innerHTML=[...new Set(L.map(c=>c.sk))].map(s=>`<option value="${esc(s)}">`).join('')}
+function fixShow(id){fixId=id;const c=id&&byId(id);$('#xCard').hidden=$('#xBody').hidden=!c;if(!c)return;
+ $('#xCard').innerHTML=`<img src="${IMG(c)}" alt=""><div><b>${esc(c.name)}</b><small>${esc(c.sk||'')} · ${esc(c.group||'')}</small><small>${c.est?'≈ ':''}${fmt(c.m)}${c.est?' (unconfirmed)':''}</small><small style="margin-top:4px">${esc(c.sub||'')}</small><small style="margin-top:4px"><i>Is this the right character?</i></small></div>`;
+ $('#xSecs').innerHTML=SECS.map(([k,l])=>`<div class="xsec"><label class="chk"><input type="checkbox" data-k="${k}">${l}</label><div class="in" hidden><label>What should it be?<textarea rows="2" data-c="${k}"></textarea></label><label>Source (required)<input data-s="${k}" placeholder="Chart, book, episode, link…"></label></div></div>`).join('')}
+$('#xSecs').onchange=e=>{const k=e.target.dataset.k;if(!k)return;const box=e.target.closest('.xsec').querySelector('.in');box.hidden=!e.target.checked;box.querySelectorAll('textarea,input').forEach(x=>x.required=e.target.checked)};
+$('#xPick').oninput=()=>{const v=$('#xPick').value,L=all();const c=L.find(c=>`${c.name} — ${c.sk||''} · ${c.group||''}`===v)||(L.filter(c=>c.name.toLowerCase()===v.trim().toLowerCase()).length===1?L.find(c=>c.name.toLowerCase()===v.trim().toLowerCase()):null);fixShow(c?c.id:null)};
+function openFix(id){$('#fixF').reset();$('#xMsg').textContent='';fixList();fixShow(id);if(id){const c=byId(id);$('#xPick').value=`${c.name} — ${c.sk||''} · ${c.group||''}`}$('#fix').showModal()}
+function fixText(){const c=byId(fixId);let t=`**Character:** ${c.name} (id \`${c.id}\`, ${c.sk||''} · ${c.group||''}, currently ${fmt(c.m)})\n\n`;
+ $('#xSecs').querySelectorAll('[data-k]').forEach(x=>{if(!x.checked)return;const k=x.dataset.k,l=SECS.find(s=>s[0]===k)[1];t+=`### ${l}\n${$('#xSecs').querySelector(`[data-c="${k}"]`).value.trim()}\n\n**Source:** ${$('#xSecs').querySelector(`[data-s="${k}"]`).value.trim()}\n\n`});
+ const f=$('#xFree').value.trim();if(f)t+=`### Other notes\n${f}\n\n`;const w=$('#xWho').value.trim();if(w)t+=`**Credit as:** ${w}\n`;return t}
+function fixOk(){if(!fixId){$('#xMsg').textContent='Pick a character from the list first.';return false}const any=[...$('#xSecs').querySelectorAll('[data-k]')].some(x=>x.checked);if(!any&&!$('#xFree').value.trim()){$('#xMsg').textContent='Tick at least one item, or add a note.';return false}return $('#fixF').reportValidity()}
+function ghOpen(title,body,label){window.open(REPO+'/issues/new?labels='+encodeURIComponent(label)+'&title='+encodeURIComponent(title)+'&body='+encodeURIComponent(body),'_blank','noopener')}
+function copyTxt(t,el){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>el.textContent='Copied. Paste it into a GitHub issue or message.').catch(()=>el.textContent='Could not copy automatically.')}
+$('#fixF').onsubmit=e=>{e.preventDefault();if(!fixOk())return;ghOpen('Correction: '+byId(fixId).name,fixText(),'correction');$('#fix').close()};
+$('#xCopy').onclick=()=>{if(fixOk())copyTxt(fixText(),$('#xMsg'))};$('#xCancel').onclick=()=>$('#fix').close();
+function openNew(){$('#newF').reset();$('#nMsg').textContent='';fixList();$('#newc').showModal()}
+function newText(){const g=id=>$(id).value.trim();let t=`**Name:** ${g('#nName')}\n**Series:** ${g('#nSer')}\n**Faction:** ${g('#nFac')}\n`;if(g('#nGrp'))t+=`**Group/team:** ${g('#nGrp')}\n`;t+=`**Height:** ${g('#nH')}\n**Image:** ${g('#nImg')}\n\n**Source:** ${g('#nSrc')}\n`;if(g('#nNote'))t+=`\n**Notes:** ${g('#nNote')}\n`;if(g('#nWho'))t+=`\n**Credit as:** ${g('#nWho')}\n`;return t}
+$('#newF').onsubmit=e=>{e.preventDefault();if(!$('#newF').reportValidity())return;ghOpen('New character: '+$('#nName').value.trim(),newText(),'new character');$('#newc').close()};
+$('#nCopy').onclick=()=>{if($('#newF').reportValidity())copyTxt(newText(),$('#nMsg'))};$('#nCancel').onclick=()=>$('#newc').close();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;e.preventDefault();b.dataset.open==='fix'?openFix(sel.length===1?sel[0]:null):openNew()});
+
 }
 </script>
 <footer class="about" id="about"><h3>About this site</h3>
 <p><b>Fan-made and non-commercial.</b> This scale chart is a free reference built by and for fans. Nothing here is for sale, and the site makes no money.</p>
 <p><b>Every character is properly sourced.</b> Each height and each piece of art is credited to the chart, model sheet, book, comic or artist it came from, listed under <a href="#creditbox" onclick="document.getElementById('creditbox').open=true">Sources &amp; credits</a>. Art tagged <i>placeholder</i> or <i>unofficial</i> is marked as such and will be replaced when official material turns up.</p>
 <p>Transformers and all related characters are trademarks of Hasbro and Takara Tomy. This site is not affiliated with or endorsed by Hasbro, Takara Tomy, Marvel, Sunbow or Toei. If you are an artist or rights holder and want something credited differently or removed, please <a href="https://github.com/edwein81-coder/transformers-scale-chart/issues" target="_blank" rel="noopener">open an issue on GitHub</a> and it will be handled promptly.</p>
-<p><b>Want to help?</b> This is an ongoing project and assistance is welcome: model sheets, scale charts, profile scans, height corrections or missing characters. <a href="https://github.com/edwein81-coder/transformers-scale-chart/issues" target="_blank" rel="noopener">Open an issue on GitHub</a> with what you have and where it came from, and it will be credited.</p><p class="note">Scale is a general reference, kept as close to the source charts as possible.</p></footer>
+<p><b>Want to help?</b> This is an ongoing project and assistance is welcome: model sheets, scale charts, profile scans, height corrections or missing characters. Use <a href="#" data-open="fix">Suggest a correction</a> or <a href="#" data-open="new">Submit a new character</a>, include where it came from, and it will be credited.</p><p class="note">Scale is a general reference, kept as close to the source charts as possible.</p></footer>
+
 </body>
 </html>
