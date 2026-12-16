@@ -493,7 +493,9 @@ const expName=()=>'tf-lineup-'+sel.map(id=>(byId(id)||{}).name||id).join('-').to
 $('#expBg').onchange=openExport;
 $('#expDl').onclick=()=>{if(!EXPBLOB)return;const a=document.createElement('a');a.href=URL.createObjectURL(EXPBLOB);a.download=expName();document.body.appendChild(a);a.click();a.remove()};
 $('#expShare').onclick=()=>{if(EXPBLOB)navigator.share({files:[new File([EXPBLOB],expName(),{type:'image/png'})],title:'Transformers Scale Line-Up'}).catch(()=>{})};
-$('#expCopy').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':EXPBLOB})]);$('#expMsg').textContent='Copied. Paste it into your post.'}catch(e){$('#expMsg').textContent='Copying images isn\'t supported here. Use Download instead.'}};
+const canCopy=()=>{try{return !!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write)&&(!ClipboardItem.supports||ClipboardItem.supports('image/png'))&&!/Android|iPhone|iPad/i.test(navigator.userAgent)}catch(e){return false}};
+$('#expCopy').hidden=!canCopy();
+$('#expCopy').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':EXPBLOB})]);$('#expMsg').textContent='Copied. Paste it into your post.'}catch(e){$('#expCopy').hidden=true;$('#expMsg').textContent='This browser can\'t copy images. Use '+($('#expShare').hidden?'Download PNG':'Share… or Download PNG')+' instead.'}};
 $('#cards').onclick=e=>{const u=e.target.closest('[data-url]');if(u){e.stopPropagation();window.open(u.dataset.url,'_blank','noopener');return}const b=e.target.closest('.card');if(!b)return;const id=b.dataset.id;sel=sel.includes(id)?sel.filter(x=>x!==id):[...sel,id];render()};
 $('#tray').onclick=e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.rm){sel=sel.filter(x=>x!==t.dataset.rm);render()}
