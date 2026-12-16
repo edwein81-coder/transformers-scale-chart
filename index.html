@@ -47,6 +47,7 @@ body{background-color:var(--bg)}
 body::before{background:linear-gradient(160deg,#eef0f3,#d3d8de 45%,#e9ecef 70%,#c9ced5);opacity:.9}
 :root[data-accent=silver]{--bg:#f1e2b6;--card:#fffaf0;--line:#d6bf7c;--mut:#5d4f2c}
 :root[data-accent=silver] body::before{background:linear-gradient(160deg,#fbf1d3,#ecd79c 45%,#f7e8bf 70%,#e2c77f)}
+.chip .cn{display:flex;flex-direction:column;min-width:0;line-height:1.2}.chip small.cs{display:block;white-space:nowrap;max-width:13em;overflow:hidden;text-overflow:ellipsis;opacity:.7;font-size:.78em}.chip .chh{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -288,7 +289,8 @@ function drawStage(){
 function drawTray(){
   const list=sel.map(byId).filter(Boolean);
   const sorted=mode==='over'?list.slice().sort((a,b)=>b.m-a.m):list;
-  $('#tray').innerHTML=sorted.map((c,i)=>`<span class="chip" style="--c:${FAC[c.faction]}">${mode==='side'?`<span class="n">${i+1}</span>`:''}<b>${esc(c.name)}${c.guess?' ?':''}</b>${c.sub?`<small>${esc(c.sub)}</small>`:''}<small${c.est?' title="Unconfirmed height, best guess"':''}>${c.scaled?'↕ ':''}${c.est?'≈ ':''}${fmt(c.m)}${c.est?' (unconfirmed)':''}</small>${mode==='side'?`<button data-mv="-1" data-id="${c.id}" aria-label="Move ${esc(c.name)} left">◀</button><button data-mv="1" data-id="${c.id}" aria-label="Move ${esc(c.name)} right">▶</button>`:''}<button data-ed="${c.id}" aria-label="Edit ${esc(c.name)}">✎</button><button data-rm="${c.id}" aria-label="Remove ${esc(c.name)}">✕</button></span>`).join('')+
+  const SHORT=t=>{let x=t.split(' · ')[0].replace(/\s*\(.*?\)/g,'').trim();return x.length>26?x.slice(0,25).trim()+'…':x};
+  $('#tray').innerHTML=sorted.map((c,i)=>`<span class="chip" style="--c:${FAC[c.faction]}">${mode==='side'?`<span class="n">${i+1}</span>`:''}<span class="cn"><b>${esc(c.name)}${c.guess?' ?':''}</b>${c.sub?`<small class="cs" title="${esc(c.sub)}">${esc(SHORT(c.sub))}</small>`:''}</span><small class="chh"${c.est?' title="Unconfirmed height, best guess"':''}>${c.scaled?'↕ ':''}${c.est?'≈ ':''}${fmt(c.m)}</small>${mode==='side'?`<button data-mv="-1" data-id="${c.id}" aria-label="Move ${esc(c.name)} left">◀</button><button data-mv="1" data-id="${c.id}" aria-label="Move ${esc(c.name)} right">▶</button>`:''}<button data-ed="${c.id}" aria-label="Edit ${esc(c.name)}">✎</button><button data-rm="${c.id}" aria-label="Remove ${esc(c.name)}">✕</button></span>`).join('')+
   `${list.length>1&&mode==='side'?'<button class="mini" id="sortH">Sort by height</button>':''}${list.length?'<button class="mini" id="clr">Clear</button>':''}<button class="mini pri" id="addBtn">+ Add your own</button>`;
 }
 function drawPills(){
